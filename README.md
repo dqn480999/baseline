@@ -8,6 +8,8 @@ from one console application.
 
 Written in C++20 against the Win32 API. Built for Windows from Linux with MinGW-w64.
 
+![Baseline main menu](docs/screenshot.png)
+
 ## Status
 
 Baseline is under active development. Treat the following features as experimental; they may not work on
