@@ -1,0 +1,10 @@
+build/
+build-*/
+.cache/
+compile_commands.json
+.ai/
+AI_CONTEXT.md
+*.ps1
+*.log
+Пустой документ
+Папка/

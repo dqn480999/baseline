@@ -1,0 +1,77 @@
+# Building
+
+## Prerequisites
+
+On Debian or Ubuntu:
+
+```bash
+sudo apt install build-essential cmake ninja-build mingw-w64 wine
+```
+
+On Arch or EndeavourOS:
+
+```bash
+sudo pacman -S --needed base-devel cmake ninja mingw-w64-gcc wine
+```
+
+`wine` is optional and is used only for smoke testing.
+
+## Configure
+
+```bash
+cmake -S . -B build -G Ninja \
+  -DCMAKE_TOOLCHAIN_FILE=cmake/toolchain-mingw64.cmake \
+  -DCMAKE_BUILD_TYPE=Release
+```
+
+The toolchain file selects `x86_64-w64-mingw32-gcc`, `x86_64-w64-mingw32-g++` and
+`x86_64-w64-mingw32-windres`.
+
+## Build
+
+```bash
+cmake --build build
+```
+
+The output is `dist/baseline.exe`.
+
+The target links the GCC and C++ runtimes statically. The Universal C Runtime is resolved from Windows, so
+no MinGW runtime DLL has to be shipped.
+
+## Resources
+
+`resources/app.manifest` requests administrator rights, declares UTF-8 as the active code page, enables
+per-monitor DPI awareness and long path support.
+
+`resources/baseline.rc` embeds the manifest and version information. Resource compilation uses the include
+path `resources`, configured in `CMakeLists.txt`.
+
+## Smoke test
+
+```bash
+export WINEPREFIX="$HOME/.cache/baseline-wine"
+printf 'AGREE\rq' | wine dist/baseline.exe
+```
+
+The application should print the consent screen, accept the confirmation, render the main menu and exit on
+`q`. System operations are not executed during this check.
+
+## Inspecting the binary
+
+```bash
+file dist/baseline.exe
+x86_64-w64-mingw32-objdump -p dist/baseline.exe | grep -E "DLL Name|Subsystem"
+```
+
+Expected: PE32+ console executable, x86-64, referencing ADVAPI32, KERNEL32, SHELL32 and the Universal C
+Runtime API sets.
+
+## Troubleshooting
+
+- `CMAKE_RC_COMPILER not found`: install `mingw-w64-gcc`, which provides `windres`.
+- `undefined reference to WinMain`: the target must remain a console application; do not add `WIN32` to
+  `add_executable`.
+- Manifest not applied: confirm `resources/baseline.rc` is part of the target sources and that
+  `CMAKE_RC_FLAGS` contains the resources include path.
+- Elevation loop under Wine: Wine does not enforce the manifest; the runtime check may request elevation.
+  Use the smoke test command above, which runs the consent flow directly.

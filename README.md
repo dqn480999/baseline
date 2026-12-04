@@ -1,0 +1,92 @@
+# Baseline
+
+Baseline is a console toolkit that prepares a Windows workstation for daily use. It combines a system audit,
+a privacy and debloat pass, performance tuning, software installation, diagnostics and an optional network
+helper in one keyboard-driven interface.
+
+The application is written in C++20 against the Win32 API, has no runtime framework dependency, and is built
+for Windows from Linux with a MinGW-w64 toolchain.
+
+## Features
+
+- System audit: Windows edition and build, CPU, GPU, memory, uptime, license state, pending reboot, disks.
+- Quick setup: one confirmed pass over the recommended privacy and performance baseline.
+- Debloat and privacy: bundled applications, telemetry services and policy, advertising identifiers,
+  suggestions, Copilot, Cortana, activity history, Start web results, widgets, feedback prompts.
+- Performance and gaming: power plan, Game Mode, GPU scheduling, Game DVR, startup delay, scheduling
+  priority, transparency, hibernation.
+- Software: a curated winget catalog, Windows Memory Diagnostic, installed application list.
+- Network: install and update the Zapret package from its upstream release, open the service tool,
+  inspect service state, remove services.
+- Diagnostics and repair: system audit, report export, `sfc /verifyonly`, `chkdsk /scan`, log access.
+- System restore: create and list restore points, open System Protection settings.
+
+## Safety
+
+- A consent screen is shown before any operation.
+- Administrator rights are required, enforced by the application manifest and a runtime check.
+- Every change is opt-in and confirmed at the point of execution.
+- All actions are written to a local log under `%ProgramData%\Baseline\logs`.
+- No telemetry is collected or sent by the application.
+- Network access happens only for an explicit Zapret download or a winget installation.
+- Windows activation is intentionally out of scope.
+
+## Requirements
+
+- Windows 10 version 1809 or newer, or Windows 11, x86-64.
+- Administrator privileges.
+- winget (App Installer) for the software catalog.
+- PowerShell 5.1 for policy and diagnostic operations.
+
+## Build
+
+Cross-compilation from Linux:
+
+```bash
+cmake -S . -B build -G Ninja \
+  -DCMAKE_TOOLCHAIN_FILE=cmake/toolchain-mingw64.cmake \
+  -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+```
+
+The binary is written to `dist/baseline.exe`. See `docs/BUILDING.md` for prerequisites and details.
+
+## Run
+
+```powershell
+dist\baseline.exe
+```
+
+Windows prompts for elevation because the manifest requests administrator rights. Type `AGREE` on the
+consent screen to continue.
+
+## Repository layout
+
+```
+src/app           application lifecycle, consent, main menu
+src/core          console, paths, process, registry, service, system, text, logging
+src/ui            shared terminal widgets
+src/modules       feature modules
+resources         manifest, version information
+cmake             toolchain files
+docs              architecture, building, usage, security
+scripts           build and verification helpers
+dist              release binary
+```
+
+## Documentation
+
+- `docs/ARCHITECTURE.md`
+- `docs/BUILDING.md`
+- `docs/USAGE.md`
+- `docs/SECURITY.md`
+
+## Third-party components
+
+The Network module downloads the Zapret package from
+`https://github.com/Flowseal/zapret-discord-youtube` only when the user explicitly requests it. The package
+is not bundled with Baseline and remains under its own license.
+
+## License
+
+MIT. See `LICENSE`.

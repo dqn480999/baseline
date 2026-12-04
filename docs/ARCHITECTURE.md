@@ -1,0 +1,95 @@
+# Architecture
+
+## Overview
+
+Baseline is a single-process console application. It is organized in four layers with a strict dependency
+direction: modules depend on core and ui, the application depends on modules, and core depends on the Win32
+API only.
+
+```
+app        Application, consent, main menu
+modules    Feature modules
+ui         Terminal widgets
+core       Console, paths, process, registry, service, system, text, logging
+```
+
+## Core
+
+`core/console` owns the console handles, enables virtual terminal processing and UTF-8, and exposes color,
+cursor and raw key input. Output falls back to UTF-8 `WriteFile` when the handle is redirected, which keeps
+pipes and CI usable.
+
+`core/process` runs child processes. Captured output is decoded from the OEM code page to UTF-8. PowerShell
+scripts are written to a temporary file under the cache directory and executed with `-File`, which avoids
+command-line quoting problems and keeps scripts readable.
+
+`core/registry` wraps `RegCreateKeyExW`, `RegSetValueExW` and read helpers with 64-bit registry views.
+
+`core/service` wraps the service control manager for start type changes and lifecycle operations.
+
+`core/system` collects the machine snapshot and reports license and reboot state. License information is
+read through `SoftwareLicensingProduct` and is informational only.
+
+`core/paths` resolves the ProgramData layout:
+
+```
+%ProgramData%\Baseline\logs
+%ProgramData%\Baseline\reports
+%ProgramData%\Baseline\cache
+%ProgramData%\Baseline\zapret
+```
+
+`core/log` appends one line per action with a timestamp and severity. Logs are UTF-8.
+
+`core/text` provides string conversion, formatting and line splitting helpers.
+
+## UI
+
+`ui/widgets` renders the banner, headings, notes and status lines, and implements the shared interaction
+primitives: a single-choice menu, a multi-select list with checkboxes, a confirmation prompt and a text
+prompt. All widgets redraw the full screen and use arrow keys, Enter, Space and Escape.
+
+## Modules
+
+Each module is a function that owns its own loop and returns to the main menu. Modules do not call each
+other. Shared toggle behavior lives in `modules/toggles`, which maps the selected checkboxes to a list of
+actions, runs them sequentially, prints a result line per action and returns a summary.
+
+| Module | Responsibility |
+| --- | --- |
+| `debloat` | Removes bundled applications and applies consumer-feature and telemetry policy |
+| `performance` | Applies power, GPU, scheduling and desktop tweaks |
+| `software` | Installs packages through winget and launches system diagnostics |
+| `network` | Manages the optional Zapret package and its services |
+| `diagnostics` | Prints the audit, exports reports, runs system checks |
+| `restore` | Creates and lists restore points |
+| `quick_setup` | Applies a curated safe subset of the other modules |
+
+## Execution model
+
+1. The manifest requests administrator rights. A runtime token check verifies the result.
+2. The consent screen requires the exact word `AGREE`.
+3. The main menu collects a numeric choice and dispatches to one module.
+4. Modules render selection screens, confirm, execute, log and return.
+
+There is no background service, no scheduled task and no persistent process.
+
+## Error handling
+
+Actions return `Outcome`, a boolean plus a human-readable message. Failures are reported in the interface
+and logged, and do not abort the surrounding batch. Process failures carry the exit code. Registry and
+service helpers return booleans and are aggregated by the calling module.
+
+## External dependencies
+
+- Win32 API and the Universal C Runtime.
+- PowerShell 5.1 for policy, restore and diagnostic operations.
+- winget for software installation.
+- The optional Zapret archive, downloaded by explicit user action.
+
+## Design constraints
+
+- No runtime framework, no installer dependency, no external DLL shipped with the binary.
+- Static GCC and C++ runtime linkage.
+- No comments in source files; intent is expressed through naming and structure.
+- Documentation lives in `docs`, not in code.

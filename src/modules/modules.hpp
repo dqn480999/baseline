@@ -1,0 +1,15 @@
+#pragma once
+
+#include "core/console.hpp"
+
+namespace baseline::modules {
+
+void debloat(Console& console);
+void performance(Console& console);
+void software(Console& console);
+void network(Console& console);
+void diagnostics(Console& console);
+void restore(Console& console);
+void quick_setup(Console& console);
+
+}

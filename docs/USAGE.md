@@ -1,0 +1,108 @@
+# Usage
+
+Run `dist\baseline.exe` from an elevated terminal or accept the elevation prompt. The consent screen
+requires the exact word `AGREE`.
+
+## Navigation
+
+- Main menu: type a number and press Enter. `Q` or Escape exits.
+- Lists: arrow keys move, Enter selects, Escape returns.
+- Multi-select lists: Space toggles an item, `A` toggles all, Enter applies, Escape cancels.
+- Confirmations: `Y` or Enter accepts the default, `N` declines.
+
+## Quick setup
+
+Applies a curated subset of the other modules in one confirmed pass:
+
+1. Creates a restore point named `Baseline Quick Setup`.
+2. Disables the telemetry services `DiagTrack` and `dmwappushservice`.
+3. Applies the telemetry policy, disables the advertising identifier and consumer suggestions.
+4. Disables activity feed collection.
+5. Disables Copilot, widgets and taskbar news.
+6. Enables Game Mode and disables Game DVR.
+7. Enables hardware accelerated GPU scheduling.
+8. Selects the high performance power plan.
+9. Removes the Explorer startup delay.
+
+Bundled applications are not removed and no software is installed by Quick setup. A restart is required for
+GPU scheduling and some policy changes.
+
+## Debloat and privacy
+
+Each item is independent and selected explicitly.
+
+| Item | Effect |
+| --- | --- |
+| Remove bundled applications | Removes a fixed list of consumer Appx packages for all users and from the provisioned image |
+| Disable telemetry services | Stops and disables DiagTrack and dmwappushservice |
+| Apply telemetry policy | Sets diagnostic data to the minimum available level and disables settings downloads and feedback prompts |
+| Disable ads and suggestions | Turns off the advertising identifier, Start menu suggestions, silent app installation and OEM promotions |
+| Disable Copilot | Sets the Windows Copilot policy for the current user and the machine |
+| Disable Cortana | Disables Cortana through the Windows Search policy |
+| Disable activity history | Disables activity feed publishing and upload |
+| Disable Start web results | Disables Bing results and search box suggestions |
+| Disable widgets | Disables the news and interests policy and the taskbar entry |
+| Disable feedback prompts | Stops periodic Windows feedback requests |
+
+The bundled application list covers consumer titles such as News, Weather, Solitaire, Office Hub, Skype,
+Teams, Clipchamp and similar packages. Xbox components are intentionally preserved.
+
+## Performance and gaming
+
+| Item | Effect |
+| --- | --- |
+| High performance power plan | Activates the built-in high performance scheme |
+| Enable Game Mode | Enables automatic Game Mode |
+| Hardware accelerated GPU scheduling | Sets `HwSchMode` to 2, reboot required |
+| Disable Game DVR | Disables background capture |
+| Remove startup delay | Sets `StartupDelayInMSec` to 0 |
+| Foreground scheduling preference | Sets `Win32PrioritySeparation` to 26 |
+| Disable transparency effects | Turns off desktop transparency |
+| Disable hibernation | Runs `powercfg /hibernate off` and removes `hiberfil.sys` |
+
+## Software
+
+The catalog installs packages through winget with silent, non-interactive flags. A package that is already
+installed is reported by winget and does not block the remaining queue.
+
+Windows Memory Diagnostic schedules the built-in memory test and offers a restart. The installed application
+list opens the classic Programs and Features dialog.
+
+## Network
+
+The Network module manages the optional Zapret package.
+
+- Status shows whether the files are present and the state of the `winws2` and `WinDivert` services.
+- Install or update downloads the latest release archive from GitHub, extracts the directory that contains
+  `service.bat` and replaces the local copy under `%ProgramData%\Baseline\zapret`.
+- Open service tool launches `service.bat` in a separate console window. Strategy selection and service
+  installation are performed there, because the upstream script is interactive.
+- Open install folder opens the extracted files.
+- Remove services stops and deletes the known service entries.
+
+The package is not bundled. Review the upstream documentation and your local regulations before enabling it.
+
+## Diagnostics and repair
+
+- System audit prints the machine snapshot, license state, pending reboot and fixed disks.
+- Export report writes the same information to `%ProgramData%\Baseline\reports`.
+- System file check runs `sfc /verifyonly`, which reads and verifies system files without repairing them.
+- Disk scan runs `chkdsk C: /scan`, an online read-only scan.
+- Open logs opens `%ProgramData%\Baseline\logs`.
+
+## System restore
+
+Create restore point enables System Protection on the system drive when possible and creates a checkpoint
+named `Baseline`. List restore points shows the most recent checkpoints. System protection settings opens
+the Windows dialog.
+
+## Logs
+
+Every action is appended to a timestamped UTF-8 log in `%ProgramData%\Baseline\logs`. Each file is named
+`baseline-YYYYMMDD-HHMMSS.log`.
+
+## Removal
+
+Baseline does not install a service or an uninstaller. Delete `dist\baseline.exe` to remove the application
+and `%ProgramData%\Baseline` to remove logs, reports and the optional Zapret copy. Registry and policy changes
+remain in effect and can be reverted through Windows settings or a restore point.

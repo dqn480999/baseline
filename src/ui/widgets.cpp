@@ -1,0 +1,223 @@
+#include "ui/widgets.hpp"
+
+#include <algorithm>
+#include <array>
+#include <string>
+
+#include "core/text.hpp"
+
+namespace baseline::ui {
+
+namespace {
+
+constexpr const wchar_t* version = L"1.0.0";
+
+void rule(Console& console) {
+    console.set(Color::muted);
+    console.line(L"  ------------------------------------------------------------------");
+    console.reset();
+}
+
+std::wstring checkbox(bool checked) {
+    return checked ? L"[x]" : L"[ ]";
+}
+
+}
+
+void banner(Console& console) {
+    console.set(Color::accent);
+    console.line(L"");
+    console.line(L"   ██████╗  █████╗ ███████╗███████╗██╗     ██╗███╗   ██╗███████╗");
+    console.line(L"   ██╔══██╗██╔══██╗██╔════╝██╔════╝██║     ██║████╗  ██║██╔════╝");
+    console.line(L"   ██████╔╝███████║███████╗█████╗  ██║     ██║██╔██╗ ██║█████╗");
+    console.line(L"   ██╔══██╗██╔══██║╚════██║██╔══╝  ██║     ██║██║╚██╗██║██╔══╝");
+    console.line(L"   ██████╔╝██║  ██║███████║███████╗███████╗██║██║ ╚████║███████╗");
+    console.line(L"   ╚═════╝ ╚═╝  ╚═╝╚══════╝╚══════╝╚══════╝╚═╝╚═╝  ╚═══╝╚══════╝");
+    console.reset();
+    console.set(Color::muted);
+    console.line(L"   WINDOWS SETUP TOOLKIT                                  v" + std::wstring(version));
+    console.reset();
+}
+
+void heading(Console& console, std::wstring_view title) {
+    console.line(L"");
+    console.set(Color::strong);
+    console.line(L"  " + std::wstring(title));
+    console.reset();
+    rule(console);
+}
+
+void note(Console& console, std::wstring_view text) {
+    console.set(Color::muted);
+    console.line(L"  " + std::wstring(text));
+    console.reset();
+}
+
+void success(Console& console, std::wstring_view text) {
+    console.set(Color::success);
+    console.line(L"  [ok] " + std::wstring(text));
+    console.reset();
+}
+
+void warning(Console& console, std::wstring_view text) {
+    console.set(Color::warning);
+    console.line(L"  [warn] " + std::wstring(text));
+    console.reset();
+}
+
+void failure(Console& console, std::wstring_view text) {
+    console.set(Color::danger);
+    console.line(L"  [fail] " + std::wstring(text));
+    console.reset();
+}
+
+void footer(Console& console, std::wstring_view text) {
+    console.line(L"");
+    console.set(Color::muted);
+    console.line(L"  " + std::wstring(text));
+    console.reset();
+}
+
+void pause(Console& console) {
+    console.line(L"");
+    console.set(Color::muted);
+    console.write(L"  Press any key to continue ");
+    console.reset();
+    read_key();
+    console.line(L"");
+}
+
+int menu(Console& console, std::wstring_view title, const std::vector<MenuEntry>& entries, int initial) {
+    int selected = initial;
+    if (selected < 0 || selected >= static_cast<int>(entries.size())) {
+        selected = 0;
+    }
+    console.hide_cursor();
+    while (true) {
+        console.clear();
+        banner(console);
+        heading(console, title);
+        for (std::size_t index = 0; index < entries.size(); ++index) {
+            const bool active = static_cast<int>(index) == selected;
+            const MenuEntry& entry = entries[index];
+            if (active) {
+                console.set(Color::accent);
+                console.write(L"   ▸ ");
+            } else {
+                console.set(entry.enabled ? Color::normal : Color::muted);
+                console.write(L"     ");
+            }
+            console.write(entry.label);
+            if (!entry.hint.empty()) {
+                console.set(Color::muted);
+                console.write(L"   " + entry.hint);
+            }
+            console.reset();
+            console.line();
+        }
+        footer(console, L"↑/↓ move   Enter select   Esc back");
+        const int key = read_key();
+        if (key == 1072) {
+            selected = (selected - 1 + static_cast<int>(entries.size())) % static_cast<int>(entries.size());
+        } else if (key == 1080) {
+            selected = (selected + 1) % static_cast<int>(entries.size());
+        } else if (key == 13) {
+            if (entries[selected].enabled) {
+                console.show_cursor();
+                return selected;
+            }
+        } else if (key == 27 || key == 'q' || key == 'Q') {
+            console.show_cursor();
+            return -1;
+        }
+    }
+}
+
+std::vector<bool> multi_select(Console& console, std::wstring_view title, const std::vector<MenuEntry>& entries,
+                               const std::vector<bool>& selected) {
+    std::vector<bool> state = selected;
+    state.resize(entries.size(), false);
+    int cursor = 0;
+    console.hide_cursor();
+    while (true) {
+        console.clear();
+        banner(console);
+        heading(console, title);
+        for (std::size_t index = 0; index < entries.size(); ++index) {
+            const bool active = static_cast<int>(index) == cursor;
+            console.set(active ? Color::accent : Color::normal);
+            console.write(active ? L"   ▸ " : L"     ");
+            console.write(checkbox(state[index]) + L" " + entries[index].label);
+            if (!entries[index].hint.empty()) {
+                console.set(Color::muted);
+                console.write(L"   " + entries[index].hint);
+            }
+            console.reset();
+            console.line();
+        }
+        footer(console, L"↑/↓ move   Space toggle   A all   Enter apply   Esc cancel");
+        const int key = read_key();
+        if (key == 1072) {
+            cursor = (cursor - 1 + static_cast<int>(entries.size())) % static_cast<int>(entries.size());
+        } else if (key == 1080) {
+            cursor = (cursor + 1) % static_cast<int>(entries.size());
+        } else if (key == 32) {
+            state[cursor] = !state[cursor];
+        } else if (key == 'a' || key == 'A') {
+            const bool target = !std::all_of(state.begin(), state.end(), [](bool value) { return value; });
+            std::fill(state.begin(), state.end(), target);
+        } else if (key == 13) {
+            console.show_cursor();
+            return state;
+        } else if (key == 27) {
+            console.show_cursor();
+            return {};
+        }
+    }
+}
+
+bool confirm(Console& console, std::wstring_view question, bool default_yes) {
+    console.line(L"");
+    console.set(Color::strong);
+    console.write(L"  " + std::wstring(question) + (default_yes ? L" [Y/n] " : L" [y/N] "));
+    console.reset();
+    const int key = read_key();
+    console.line();
+    if (key == 13) {
+        return default_yes;
+    }
+    return key == 'y' || key == 'Y';
+}
+
+std::wstring prompt(Console& console, std::wstring_view question) {
+    console.line(L"");
+    console.set(Color::strong);
+    console.write(L"  " + std::wstring(question) + L" ");
+    console.reset();
+    std::wstring value;
+    while (true) {
+        const int key = read_key();
+        if (key == 13) {
+            break;
+        }
+        if (key == 27) {
+            value.clear();
+            break;
+        }
+        if (key == 8) {
+            if (!value.empty()) {
+                value.pop_back();
+                console.write(L"\b \b");
+            }
+            continue;
+        }
+        if (key >= 32 && key < 127) {
+            value.push_back(static_cast<wchar_t>(key));
+            console.write(std::wstring(1, static_cast<wchar_t>(key)));
+        }
+    }
+    console.line();
+    return value;
+}
+
+}

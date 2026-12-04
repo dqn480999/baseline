@@ -1,0 +1,160 @@
+#include "modules/modules.hpp"
+
+#include <cstdio>
+#include <fstream>
+#include <string>
+#include <vector>
+
+#include "core/log.hpp"
+#include "core/paths.hpp"
+#include "core/process.hpp"
+#include "core/system.hpp"
+#include "core/text.hpp"
+#include "ui/widgets.hpp"
+
+namespace baseline::modules {
+
+namespace {
+
+std::vector<std::wstring> snapshot_lines() {
+    const Snapshot snapshot = collect_snapshot();
+    std::vector<std::wstring> lines;
+    lines.push_back(L"Computer: " + snapshot.computer_name);
+    lines.push_back(L"User: " + snapshot.user_name);
+    lines.push_back(L"Windows: " + snapshot.product_name + L" " + snapshot.display_version + L" build " +
+                    snapshot.build);
+    lines.push_back(L"CPU: " + snapshot.cpu);
+    lines.push_back(L"GPU: " + snapshot.gpu);
+    lines.push_back(L"Memory: " + text::format_bytes(snapshot.memory_bytes));
+    lines.push_back(L"Uptime: " + text::format_duration(snapshot.uptime_ms));
+    lines.push_back(L"Administrator: " + std::wstring(snapshot.administrator ? L"yes" : L"no"));
+    lines.push_back(L"License: " + activation_summary());
+    lines.push_back(L"Pending reboot: " + pending_reboot_summary());
+    for (const auto& disk : disk_summary()) {
+        lines.push_back(L"Disk " + disk);
+    }
+    return lines;
+}
+
+void print_audit(Console& console) {
+    console.clear();
+    ui::banner(console);
+    ui::heading(console, L"SYSTEM AUDIT");
+    for (const auto& line : snapshot_lines()) {
+        console.set(Color::muted);
+        console.write(L"  ");
+        console.set(Color::normal);
+        console.line(line);
+    }
+    console.reset();
+    ui::pause(console);
+}
+
+void export_report(Console& console) {
+    console.clear();
+    ui::banner(console);
+    ui::heading(console, L"EXPORT REPORT");
+    const std::vector<std::wstring> lines = snapshot_lines();
+    SYSTEMTIME time{};
+    GetLocalTime(&time);
+    wchar_t name[96]{};
+    swprintf(name, std::size(name), L"audit-%04u%02u%02u-%02u%02u%02u.txt", time.wYear, time.wMonth, time.wDay,
+             time.wHour, time.wMinute, time.wSecond);
+
+    std::ofstream stream(paths::reports_dir() / name, std::ios::binary | std::ios::trunc);
+    if (!stream) {
+        ui::failure(console, L"Cannot create the report file");
+        ui::pause(console);
+        return;
+    }
+    const std::wstring header = L"Baseline system report\r\nGenerated: " + text::timestamp() + L"\r\n\r\n";
+    const std::string encoded_header = text::to_utf8(header);
+    stream.write(encoded_header.data(), static_cast<std::streamsize>(encoded_header.size()));
+    for (const auto& line : lines) {
+        const std::string encoded = text::to_utf8(line + L"\r\n");
+        stream.write(encoded.data(), static_cast<std::streamsize>(encoded.size()));
+    }
+    stream.close();
+    ui::success(console, L"Report saved to " + (paths::reports_dir() / name).wstring());
+    log(Level::success, L"Report exported: " + std::wstring(name));
+    ui::pause(console);
+}
+
+void file_check(Console& console) {
+    console.clear();
+    ui::banner(console);
+    ui::heading(console, L"SYSTEM FILE CHECK");
+    ui::note(console, L"Runs sfc /verifyonly. The scan can take several minutes.");
+    if (!ui::confirm(console, L"Run the verification now?", false)) {
+        return;
+    }
+    const ProcessResult result = run(L"sfc /verifyonly", false);
+    if (result.ok()) {
+        ui::success(console, L"No integrity violations reported");
+    } else {
+        ui::warning(console, L"Verification finished with code " + std::to_wstring(result.exit_code));
+    }
+    ui::pause(console);
+}
+
+void disk_scan(Console& console) {
+    console.clear();
+    ui::banner(console);
+    ui::heading(console, L"DISK SCAN");
+    ui::note(console, L"Runs an online scan of the system volume. No changes are made.");
+    if (!ui::confirm(console, L"Scan the system volume now?", false)) {
+        return;
+    }
+    const ProcessResult result = run(L"chkdsk C: /scan", false);
+    if (result.ok()) {
+        ui::success(console, L"Disk scan completed");
+    } else {
+        ui::warning(console, L"Disk scan finished with code " + std::to_wstring(result.exit_code));
+    }
+    ui::pause(console);
+}
+
+void open_logs(Console& console) {
+    run(L"explorer.exe \"" + paths::logs_dir().wstring() + L"\"", false);
+    ui::note(console, L"Log folder opened");
+    ui::pause(console);
+}
+
+}
+
+void diagnostics(Console& console) {
+    while (true) {
+        const std::vector<ui::MenuEntry> entries = {
+            {L"System audit", L"Hardware, Windows, license, disks", true},
+            {L"Export report", L"Save a text report to ProgramData", true},
+            {L"System file check", L"sfc /verifyonly", true},
+            {L"Disk scan", L"chkdsk /scan on the system volume", true},
+            {L"Open logs", L"Browse the action log", true},
+        };
+        const int choice = ui::menu(console, L"DIAGNOSTICS AND REPAIR", entries);
+        if (choice < 0) {
+            return;
+        }
+        switch (choice) {
+            case 0:
+                print_audit(console);
+                break;
+            case 1:
+                export_report(console);
+                break;
+            case 2:
+                file_check(console);
+                break;
+            case 3:
+                disk_scan(console);
+                break;
+            case 4:
+                open_logs(console);
+                break;
+            default:
+                break;
+        }
+    }
+}
+
+}

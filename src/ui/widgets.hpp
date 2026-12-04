@@ -1,0 +1,32 @@
+#pragma once
+
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "core/console.hpp"
+
+namespace baseline::ui {
+
+struct MenuEntry {
+    std::wstring label;
+    std::wstring hint;
+    bool enabled{true};
+};
+
+void banner(Console& console);
+void heading(Console& console, std::wstring_view title);
+void note(Console& console, std::wstring_view text);
+void success(Console& console, std::wstring_view text);
+void warning(Console& console, std::wstring_view text);
+void failure(Console& console, std::wstring_view text);
+void footer(Console& console, std::wstring_view text);
+void pause(Console& console);
+
+int menu(Console& console, std::wstring_view title, const std::vector<MenuEntry>& entries, int initial = 0);
+std::vector<bool> multi_select(Console& console, std::wstring_view title, const std::vector<MenuEntry>& entries,
+                               const std::vector<bool>& selected);
+bool confirm(Console& console, std::wstring_view question, bool default_yes = false);
+std::wstring prompt(Console& console, std::wstring_view question);
+
+}
