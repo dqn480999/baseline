@@ -4,8 +4,8 @@
 1 ICON "baseline.ico"
 
 VS_VERSION_INFO VERSIONINFO
- FILEVERSION 1,10,0,0
- PRODUCTVERSION 1,10,0,0
+ FILEVERSION 1,10,1,0
+ PRODUCTVERSION 1,10,1,0
  FILEFLAGSMASK 0x3fL
  FILEFLAGS 0x0L
  FILEOS 0x40004L
@@ -18,12 +18,12 @@ BEGIN
         BEGIN
             VALUE "CompanyName", "daqn4809"
             VALUE "FileDescription", "Baseline Windows Setup Toolkit"
-            VALUE "FileVersion", "1.10.0.0"
+            VALUE "FileVersion", "1.10.1.0"
             VALUE "InternalName", "baseline"
             VALUE "LegalCopyright", "MIT License, daqn4809"
             VALUE "OriginalFilename", "baseline.exe"
             VALUE "ProductName", "Baseline"
-            VALUE "ProductVersion", "1.10.0.0"
+            VALUE "ProductVersion", "1.10.1.0"
         END
     END
     BLOCK "VarFileInfo"

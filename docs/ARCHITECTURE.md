@@ -45,7 +45,7 @@ read through `SoftwareLicensingProduct` and is informational only.
 `core/log` appends one line per action with a timestamp and severity. Logs are UTF-8.
 
 `core/download` downloads official installers using components included with Windows. The order is
-`curl.exe` when present, PowerShell WebClient, BITS, `certutil` and WinHTTP COM. It resolves GitHub Releases
+`curl.exe` when present, PowerShell WebClient, BITS, `bitsadmin`, `certutil` and WinHTTP COM. It resolves GitHub Releases
 assets and vendor download index pages through the same chain and validates the resulting file size.
 
 `core/text` provides string conversion, formatting, line splitting and JSON escaping helpers.

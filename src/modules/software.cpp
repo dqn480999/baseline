@@ -105,6 +105,16 @@ void show_tail(Console& console, const ProcessResult& result) {
     }
 }
 
+void show_download_tail(Console& console, const DownloadResult& result) {
+    const auto lines = text::lines(result.output);
+    const std::size_t start = lines.size() > 5 ? lines.size() - 5 : 0;
+    for (std::size_t index = start; index < lines.size(); ++index) {
+        if (!lines[index].empty()) {
+            ui::note(console, lines[index]);
+        }
+    }
+}
+
 bool winget_available() {
     return winget_command() != L"winget" || command_exists(L"winget");
 }
@@ -159,6 +169,7 @@ Outcome launch_installer(const std::filesystem::path& file) {
 
 Outcome install_one(Console& console, const Package& package) {
     if (winget_available()) {
+        ui::note(console, L"Checking winget...");
         std::wstring arguments = L"install --id ";
         arguments += package.id;
         arguments += L" --source winget -e --silent --accept-package-agreements --accept-source-agreements";
@@ -178,14 +189,17 @@ Outcome install_one(Console& console, const Package& package) {
     }
 
     if (package.filename[0] != L'\0') {
+        ui::note(console, L"Downloading from the installer mirror...");
         const DownloadResult mirror = download_file(std::wstring(mirror_base) + package.filename, package.filename);
         if (mirror.ok) {
             ui::success(console, L"Downloaded from the mirror: " + mirror.file.wstring());
             return launch_installer(mirror.file);
         }
         ui::warning(console, L"Mirror is unavailable, trying the vendor source");
+        show_download_tail(console, mirror);
     }
 
+    ui::note(console, L"Downloading from the vendor source...");
     DownloadResult download;
     const std::wstring url = package.url;
     if (url.rfind(L"index:", 0) == 0) {
@@ -248,7 +262,7 @@ void install_packages(Console& console) {
         log(outcome.ok ? Level::success : Level::warning,
             L"Package " + std::wstring(package.id) + L": " + outcome.message);
     }
-    ui::footer(console, std::to_wstring(installed) + L" of " + std::to_wstring(total) + L" packages installed");
+    ui::footer(console, std::to_wstring(installed) + L" of " + std::to_wstring(total) + L" installers started");
     ui::pause(console);
 }
 
@@ -312,6 +326,7 @@ void download_browser(Console& console, const wchar_t* url, const wchar_t* filen
     DownloadResult result = download_file(std::wstring(mirror_base) + filename, filename);
     if (!result.ok) {
         ui::warning(console, L"Mirror is unavailable, using the vendor URL");
+        show_download_tail(console, result);
         result = download_file(url, filename);
     }
     if (result.ok) {

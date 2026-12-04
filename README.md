@@ -75,7 +75,7 @@ The full maturity list is in `docs/STATUS.md`.
 - PowerShell 5.1.
 - winget (App Installer) is recommended but not required; direct downloads cover the software catalog.
 - Downloads use components included with Windows: `curl.exe` when present, then PowerShell WebClient,
-  BITS, `certutil` and WinHTTP COM. No external downloader is required.
+  BITS, `bitsadmin`, `certutil` and WinHTTP COM. No external downloader is required.
 
 ## Build
 

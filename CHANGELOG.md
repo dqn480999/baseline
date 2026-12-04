@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.10.1
+
+- Multi-select lists refuse to apply an empty selection and show the selected count.
+- Software installation shows explicit winget, mirror and vendor steps.
+- Download failures display the output tail from every attempted method.
+- Added `bitsadmin` to the built-in download fallback chain.
+
 ## 1.10.0
 
 - Added a separate installer mirror repository: `dqn480999/baseline-installers`.

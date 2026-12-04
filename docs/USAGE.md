@@ -14,7 +14,8 @@ available.
 - Main menu: arrow keys move, Enter selects. A highlighted letter also selects immediately. `X` or Escape exits.
 - Lists: press a number to run that entry immediately, or use arrow keys and Enter.
 - Multi-select lists: press a number to toggle that entry, Space to toggle the cursor entry, `A` to toggle
-  all, Enter to apply, Escape to cancel.
+  all, Enter to apply, Escape to cancel. The screen shows the selected count. Enter with nothing selected
+  keeps the list open.
 - Confirmations: `Y` or Enter accepts the default, `N` declines.
 - Batch screens offer to create a restore point before applying the selected actions.
 - Dangerous actions use a three-step confirmation: a yes/no prompt, typing `CONFIRM`, and a final yes/no

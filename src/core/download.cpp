@@ -123,6 +123,12 @@ DownloadResult download_file(const std::wstring& url, const std::wstring& filena
         return result;
     }
 
+    const std::wstring bitsadmin = L"bitsadmin.exe /transfer BaselineDownload /download /priority normal " +
+                                   quote(url) + L" " + quote(result.file.wstring());
+    if (attempt(result, run(bitsadmin, true), L"bitsadmin")) {
+        return result;
+    }
+
     const std::wstring certutil =
         L"certutil.exe -urlcache -split -f " + quote(url) + L" " + quote(result.file.wstring());
     if (attempt(result, run(certutil, true), L"certutil")) {

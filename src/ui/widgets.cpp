@@ -11,7 +11,7 @@ namespace baseline::ui {
 
 namespace {
 
-constexpr const wchar_t* version = L"1.10.0";
+constexpr const wchar_t* version = L"1.10.1";
 
 void rule(Console& console) {
     console.set(Color::muted);
@@ -209,7 +209,9 @@ std::vector<bool> multi_select(Console& console, std::wstring_view title, const 
             console.reset();
             console.line();
         }
-        footer(console, L"1-9 toggle   Space toggle   A all   Enter apply   Esc cancel");
+        const int selected_count = static_cast<int>(std::count(state.begin(), state.end(), true));
+        footer(console, L"Selected: " + std::to_wstring(selected_count) +
+                            L"   1-9 toggle   Space toggle   A all   Enter apply   Esc cancel");
         const int key = read_key();
         if (key >= '1' && key <= '9') {
             const int target = key - '1';
@@ -227,6 +229,12 @@ std::vector<bool> multi_select(Console& console, std::wstring_view title, const 
             const bool target = !std::all_of(state.begin(), state.end(), [](bool value) { return value; });
             std::fill(state.begin(), state.end(), target);
         } else if (key == 13) {
+            if (std::none_of(state.begin(), state.end(), [](bool value) { return value; })) {
+                console.line();
+                warning(console, L"Nothing is selected. Use Space or a number to select an item.");
+                pause(console);
+                continue;
+            }
             console.show_cursor();
             return state;
         } else if (key == 27) {

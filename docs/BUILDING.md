@@ -84,7 +84,7 @@ wine dist/baseline.exe --download-test https://www.example.com
 ```
 
 The command uses the same built-in Windows download chain as the download screens: `curl.exe` when
-available, then PowerShell WebClient, BITS, `certutil` and WinHTTP COM.
+available, then PowerShell WebClient, BITS, `bitsadmin`, `certutil` and WinHTTP COM.
 
 ## Catalog installers
 
