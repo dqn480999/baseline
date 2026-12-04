@@ -10,7 +10,7 @@ namespace baseline::ui {
 
 namespace {
 
-constexpr const wchar_t* version = L"1.4.0";
+constexpr const wchar_t* version = L"1.5.0";
 
 void rule(Console& console) {
     console.set(Color::muted);

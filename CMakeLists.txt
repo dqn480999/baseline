@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(baseline VERSION 1.4.0 LANGUAGES CXX RC)
+project(baseline VERSION 1.5.0 LANGUAGES CXX RC)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -14,6 +14,7 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_SOURCE_DIR}/dist")
 add_executable(baseline
     src/main.cpp
     src/app/application.cpp
+    src/app/selftest.cpp
     src/core/console.cpp
     src/core/crash.cpp
     src/core/log.cpp

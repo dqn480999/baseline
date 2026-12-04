@@ -8,3 +8,5 @@ AI_CONTEXT.md
 *.log
 Пустой документ
 Папка/
+dist/*.zip
+dist/baseline-setup.exe

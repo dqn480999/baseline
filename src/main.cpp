@@ -4,6 +4,7 @@
 #include <windows.h>
 
 #include "app/application.hpp"
+#include "app/selftest.hpp"
 #include "core/console.hpp"
 #include "core/crash.hpp"
 #include "core/paths.hpp"
@@ -37,6 +38,9 @@ int main(int argc, char** argv) {
     try {
         if (argc > 1) {
             const std::string flag = argv[1];
+            if (flag == "--self-test") {
+                return baseline::run_self_test();
+            }
             if (flag == "--guard") {
                 return baseline::modules::guard_silent();
             }
@@ -45,7 +49,7 @@ int main(int argc, char** argv) {
             }
             if (flag == "--version") {
                 baseline::Console console;
-                console.line(L"Baseline 1.4.0");
+                console.line(L"Baseline 1.5.0");
                 return 0;
             }
         }

@@ -1,0 +1,30 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  windows-x64:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build mingw-w64 wine
+      - name: Configure
+        run: cmake -S . -B build -G Ninja -DCMAKE_TOOLCHAIN_FILE=cmake/toolchain-mingw64.cmake -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build
+      - name: Self test
+        run: |
+          export WINEPREFIX="$RUNNER_TEMP/wine"
+          export WINEDEBUG=-all
+          wine dist/baseline.exe --self-test
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: baseline-windows-x64
+          path: dist/baseline.exe

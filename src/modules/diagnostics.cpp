@@ -81,6 +81,61 @@ void export_report(Console& console) {
     ui::pause(console);
 }
 
+
+std::wstring build_json() {
+    const Snapshot snapshot = collect_snapshot();
+    const auto quote = [](const std::wstring& value) { return L"\"" + text::json_escape(value) + L"\""; };
+    std::wstring json = L"{\n";
+    json += L"  \"generated\": " + quote(text::timestamp()) + L",\n";
+    json += L"  \"computer\": " + quote(snapshot.computer_name) + L",\n";
+    json += L"  \"user\": " + quote(snapshot.user_name) + L",\n";
+    json += L"  \"windows\": {\"product\": " + quote(snapshot.product_name) + L", \"build\": " +
+            quote(snapshot.build) + L", \"display_version\": " + quote(snapshot.display_version) + L"},\n";
+    json += L"  \"cpu\": " + quote(snapshot.cpu) + L",\n";
+    json += L"  \"gpu\": " + quote(snapshot.gpu) + L",\n";
+    json += L"  \"memory_bytes\": " + std::to_wstring(snapshot.memory_bytes) + L",\n";
+    json += L"  \"uptime_ms\": " + std::to_wstring(snapshot.uptime_ms) + L",\n";
+    json += L"  \"elevated\": " + std::wstring(snapshot.administrator ? L"true" : L"false") + L",\n";
+    json += L"  \"administrator_account\": " + std::wstring(snapshot.user_administrator ? L"true" : L"false") + L",\n";
+    json += L"  \"license\": " + quote(activation_summary()) + L",\n";
+    json += L"  \"pending_reboot\": " + quote(pending_reboot_summary()) + L",\n";
+    json += L"  \"disks\": [";
+    const auto disks = disk_summary();
+    for (std::size_t index = 0; index < disks.size(); ++index) {
+        if (index > 0) {
+            json += L", ";
+        }
+        json += quote(disks[index]);
+    }
+    json += L"]\n";
+    json += L"}\n";
+    return json;
+}
+
+void export_json(Console& console) {
+    console.clear();
+    ui::banner(console);
+    ui::heading(console, L"EXPORT JSON REPORT");
+    SYSTEMTIME time{};
+    GetLocalTime(&time);
+    wchar_t name[96]{};
+    swprintf(name, std::size(name), L"audit-%04u%02u%02u-%02u%02u%02u.json", time.wYear, time.wMonth, time.wDay,
+             time.wHour, time.wMinute, time.wSecond);
+    const std::filesystem::path file = paths::reports_dir() / name;
+    std::ofstream stream(file, std::ios::binary | std::ios::trunc);
+    if (!stream) {
+        ui::failure(console, L"Cannot create the report file");
+        ui::pause(console);
+        return;
+    }
+    const std::string encoded = text::to_utf8(build_json());
+    stream.write(encoded.data(), static_cast<std::streamsize>(encoded.size()));
+    stream.close();
+    ui::success(console, L"Report saved to " + file.wstring());
+    log(Level::success, L"JSON report exported: " + std::wstring(name));
+    ui::pause(console);
+}
+
 void file_check(Console& console) {
     console.clear();
     ui::banner(console);
@@ -127,7 +182,8 @@ void diagnostics(Console& console) {
     while (true) {
         const std::vector<ui::MenuEntry> entries = {
             {L"System audit", L"Hardware, Windows, license, disks", true},
-            {L"Export report", L"Save a text report to ProgramData", true},
+            {L"Export text report", L"Save a text report to ProgramData", true},
+            {L"Export JSON report", L"Machine-readable audit export", true},
             {L"System file check", L"sfc /verifyonly", true},
             {L"Disk scan", L"chkdsk /scan on the system volume", true},
             {L"Open logs", L"Browse the action log", true},
@@ -144,12 +200,15 @@ void diagnostics(Console& console) {
                 export_report(console);
                 break;
             case 2:
-                file_check(console);
+                export_json(console);
                 break;
             case 3:
-                disk_scan(console);
+                file_check(console);
                 break;
             case 4:
+                disk_scan(console);
+                break;
+            case 5:
                 open_logs(console);
                 break;
             default:

@@ -10,6 +10,7 @@ consent screen to continue.
 - Multi-select lists: press a number to toggle that entry, Space to toggle the cursor entry, `A` to toggle
   all, Enter to apply, Escape to cancel.
 - Confirmations: `Y` or Enter accepts the default, `N` declines.
+- Batch screens offer to create a restore point before applying the selected actions.
 - `--check` prints the elevation state and tool availability without opening the interface.
 - `--version` prints the version.
 
@@ -116,6 +117,7 @@ list opens the classic Programs and Features dialog.
 The Network module manages the optional Zapret package.
 
 - Status shows whether the files are present and the state of the `winws2` and `WinDivert` services.
+- Restart service stops and starts the installed service without reinstalling it.
 - Install or update downloads the latest release archive from GitHub, extracts the directory that contains
   `service.bat` and replaces the local copy under `%ProgramData%\Baseline\zapret`.
 - Open service tool launches `service.bat` in a separate console window. Strategy selection and service
@@ -151,6 +153,7 @@ flag performs the same removal and blocking without the interface and is intende
 
 The Software menu contains a Browsers screen:
 
+- Update all packages runs `winget upgrade --all` for every package with a newer version.
 - Install Firefox and Install Chrome use winget with silent flags.
 - Download Firefox installer and Download Chrome installer fetch the official installers to the user
   Downloads folder and start the installer.
@@ -169,7 +172,8 @@ The tools screen provides direct access to the system without hiding it behind a
 ## Diagnostics and repair
 
 - System audit prints the machine snapshot, license state, pending reboot and fixed disks.
-- Export report writes the same information to `%ProgramData%\Baseline\reports`.
+- Export text report writes the same information to `%ProgramData%\Baseline\reports`.
+- Export JSON report writes the same information as a machine-readable JSON document.
 - System file check runs `sfc /verifyonly`, which reads and verifies system files without repairing them.
 - Disk scan runs `chkdsk C: /scan`, an online read-only scan.
 - Open logs opens `%ProgramData%\Baseline\logs`.

@@ -14,6 +14,7 @@ std::wstring trim(std::wstring value);
 std::wstring format_bytes(unsigned long long bytes);
 std::wstring format_duration(unsigned long long milliseconds);
 std::wstring timestamp();
+std::wstring json_escape(std::wstring_view value);
 std::vector<std::wstring> lines(std::string_view value);
 
 }

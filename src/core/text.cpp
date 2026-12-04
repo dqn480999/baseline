@@ -101,6 +101,41 @@ std::wstring timestamp() {
     return buffer;
 }
 
+
+std::wstring json_escape(std::wstring_view value) {
+    std::wstring result;
+    result.reserve(value.size());
+    for (const wchar_t character : value) {
+        switch (character) {
+            case L'"':
+                result += L"\\\"";
+                break;
+            case L'\\':
+                result += L"\\\\";
+                break;
+            case L'\n':
+                result += L"\\n";
+                break;
+            case L'\r':
+                result += L"\\r";
+                break;
+            case L'\t':
+                result += L"\\t";
+                break;
+            default:
+                if (character < 0x20) {
+                    wchar_t buffer[8]{};
+                    swprintf(buffer, std::size(buffer), L"\\u%04X", static_cast<unsigned>(character));
+                    result += buffer;
+                } else {
+                    result += character;
+                }
+                break;
+        }
+    }
+    return result;
+}
+
 std::vector<std::wstring> lines(std::string_view value) {
     std::vector<std::wstring> result;
     std::string current;

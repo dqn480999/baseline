@@ -41,6 +41,31 @@ void show_status(Console& console) {
     ui::pause(console);
 }
 
+
+void restart_service(Console& console) {
+    console.clear();
+    ui::banner(console);
+    ui::heading(console, L"RESTART SERVICE");
+    bool any = false;
+    for (const wchar_t* name : {winws_service, divert_service}) {
+        if (!service::exists(name)) {
+            continue;
+        }
+        any = true;
+        service::stop(name);
+        const Outcome outcome = service::start(name);
+        if (outcome.ok) {
+            ui::success(console, outcome.message);
+        } else {
+            ui::failure(console, outcome.message);
+        }
+    }
+    if (!any) {
+        ui::warning(console, L"No Zapret services are installed");
+    }
+    ui::pause(console);
+}
+
 void install_zapret(Console& console) {
     console.clear();
     ui::banner(console);
@@ -149,6 +174,7 @@ void network(Console& console) {
     while (true) {
         const std::vector<ui::MenuEntry> entries = {
             {L"Status", L"Files and service state", true},
+            {L"Restart service", L"Stop and start the installed service", true},
             {L"Install or update Zapret", L"Latest GitHub release", true},
             {L"Open service tool", L"Choose a strategy and install the service", true},
             {L"Open install folder", L"Explore the extracted files", true},
@@ -163,15 +189,18 @@ void network(Console& console) {
                 show_status(console);
                 break;
             case 1:
-                install_zapret(console);
+                restart_service(console);
                 break;
             case 2:
-                launch_service_tool(console);
+                install_zapret(console);
                 break;
             case 3:
-                open_folder(console);
+                launch_service_tool(console);
                 break;
             case 4:
+                open_folder(console);
+                break;
+            case 5:
                 remove_services(console);
                 break;
             default:

@@ -71,6 +71,11 @@ actions, runs them sequentially, prints a result line per action and returns a s
 | `guard` | Detects and blocks known unwanted software and enables PUA and SmartScreen protection |
 | `deep` | Administrator-level services, tasks, optional features and policy changes |
 
+## Self test
+
+`app/selftest` runs isolated checks against the core helpers and is exposed as `--self-test`. It returns a
+non-zero exit code on failure and is used by the CI workflow.
+
 ## Execution model
 
 1. The manifest requests administrator rights. A token elevation check verifies the result and reports the

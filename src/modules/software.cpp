@@ -96,6 +96,32 @@ void install_packages(Console& console) {
 }
 
 
+
+void update_all(Console& console) {
+    if (!ensure_winget(console)) {
+        ui::pause(console);
+        return;
+    }
+    console.clear();
+    ui::banner(console);
+    ui::heading(console, L"UPDATE ALL PACKAGES");
+    ui::note(console, L"Runs winget upgrade for every package with a newer version.");
+    if (!ui::confirm(console, L"Update all packages now?", false)) {
+        return;
+    }
+    const ProcessResult result = run(
+        L"winget upgrade --all --silent --include-unknown --disable-interactivity --accept-package-agreements "
+        L"--accept-source-agreements",
+        true);
+    log(result.ok() ? Level::success : Level::warning, L"winget upgrade all exit " + std::to_wstring(result.exit_code));
+    if (result.ok()) {
+        ui::success(console, L"Package update finished");
+    } else {
+        ui::warning(console, L"Package update finished with code " + std::to_wstring(result.exit_code));
+    }
+    ui::pause(console);
+}
+
 void install_browser(Console& console, const wchar_t* id, const wchar_t* label) {
     if (!ensure_winget(console)) {
         ui::pause(console);
@@ -208,6 +234,7 @@ void software(Console& console) {
         const std::vector<ui::MenuEntry> entries = {
             {L"Install software", L"winget package catalog", true},
             {L"Browsers", L"Firefox and Chrome", true},
+            {L"Update all packages", L"winget upgrade for every package", true},
             {L"Windows Memory Diagnostic", L"Schedule a RAM test", true},
             {L"Installed applications", L"Open the classic app list", true},
             {L"Check winget", L"Verify App Installer availability", true},
@@ -224,12 +251,15 @@ void software(Console& console) {
                 browsers(console);
                 break;
             case 2:
-                memory_diagnostic(console);
+                update_all(console);
                 break;
             case 3:
-                run(L"control appwiz.cpl", false);
+                memory_diagnostic(console);
                 break;
             case 4:
+                run(L"control appwiz.cpl", false);
+                break;
+            case 5:
                 console.clear();
                 ui::banner(console);
                 ui::heading(console, L"WINGET STATUS");

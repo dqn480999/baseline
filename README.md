@@ -27,7 +27,10 @@ for Windows from Linux with a MinGW-w64 toolchain.
   inspect service state, remove services.
 - System tools: elevated PowerShell and Command Prompt, Registry Editor, Services, Task Manager,
   Disk Management, System Properties, environment check.
-- Diagnostics and repair: system audit, report export, `sfc /verifyonly`, `chkdsk /scan`, log access.
+- Diagnostics and repair: system audit, text and JSON report export, `sfc /verifyonly`, `chkdsk /scan`,
+  log access.
+- Batch changes offer a restore point before they run.
+- `--self-test` validates string conversion, paths, file and registry access, and command discovery.
 - System restore: create and list restore points, open System Protection settings.
 
 ## Safety
@@ -60,7 +63,8 @@ cmake -S . -B build -G Ninja \
 cmake --build build
 ```
 
-The binary is written to `dist/baseline.exe`. See `docs/BUILDING.md` for prerequisites and details.
+The binary is written to `dist/baseline.exe`. `scripts/package.sh` produces a release archive and, when
+NSIS is installed, an installer. See `docs/BUILDING.md` for prerequisites and details.
 
 ## Run
 
@@ -74,6 +78,8 @@ consent screen to continue. Press one highlighted key to run a command.
 ```powershell
 dist\baseline.exe --check
 dist\baseline.exe --version
+dist\baseline.exe --self-test
+dist\baseline.exe --guard
 ```
 
 `--check` prints the elevation state, account membership, Windows build and tool availability, then exits.

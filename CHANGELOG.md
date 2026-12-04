@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.5.0
+
+- Batch screens offer a restore point before applying selected actions.
+- JSON audit export with machine-readable system information.
+- `--self-test` mode covering string conversion, paths, file access, registry access and command discovery.
+- Software screen can update all winget packages.
+- Network screen can restart the installed Zapret service.
+- NSIS installer script and release packaging script.
+- GitHub Actions workflow for cross-compilation, self test and artifact upload.
+- Version bumped to 1.5.0.
+
 ## 1.4.0
 
 - New deep cleanup module with three categories: telemetry and reporting, services and features, privacy

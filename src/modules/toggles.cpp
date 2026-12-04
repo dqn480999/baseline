@@ -3,6 +3,7 @@
 #include <algorithm>
 
 #include "core/log.hpp"
+#include "core/process.hpp"
 #include "core/text.hpp"
 #include "ui/widgets.hpp"
 
@@ -25,9 +26,28 @@ void run_toggles(Console& console, std::wstring_view title, std::wstring_view in
         return;
     }
 
+    const bool any_selected = std::any_of(selected.begin(), selected.end(), [](bool value) { return value; });
+    if (!any_selected) {
+        return;
+    }
+
     console.clear();
     ui::banner(console);
     ui::heading(console, title);
+    if (ui::confirm(console, L"Create a restore point before applying?", true)) {
+        const wchar_t* script = LR"(
+$ErrorActionPreference = 'Stop'
+Enable-ComputerRestore -Drive "$env:SystemDrive" -ErrorAction SilentlyContinue
+Checkpoint-Computer -Description 'Baseline' -RestorePointType 'MODIFY_SETTINGS'
+)";
+        const ProcessResult result = run_powershell(script);
+        if (result.ok()) {
+            ui::success(console, L"Restore point created");
+        } else {
+            ui::warning(console, L"Restore point could not be created, continuing");
+        }
+        log(result.ok() ? Level::success : Level::warning, L"Restore point before batch");
+    }
     int applied = 0;
     for (std::size_t index = 0; index < toggles.size(); ++index) {
         if (!selected[index]) {

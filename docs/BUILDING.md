@@ -57,6 +57,31 @@ The application should print the consent screen, accept it with Enter, render th
 `x`. System operations are not executed during this check. The `scripts/verify.sh` helper asserts that the
 main menu was rendered.
 
+Run the internal checks:
+
+```bash
+export WINEPREFIX="$HOME/.cache/baseline-wine"
+wine dist/baseline.exe --self-test
+```
+
+The self test covers UTF-8 conversion, JSON escaping, the ProgramData layout, file access, registry access
+and command discovery. It exits non-zero when a check fails.
+
+## Packaging
+
+```bash
+./scripts/package.sh
+```
+
+The script builds the binary, creates `dist/baseline-<version>-win64.zip` when `zip` is available and runs
+`makensis` on `installer/baseline.nsi` when NSIS is installed. The installer installs to Program Files,
+creates Start menu and desktop shortcuts and registers an uninstaller.
+
+## Continuous integration
+
+`.github/workflows/build.yml` builds the project on Ubuntu with MinGW-w64, runs the self test under Wine and
+uploads the binary as a workflow artifact.
+
 ## Inspecting the binary
 
 ```bash
