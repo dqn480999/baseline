@@ -33,7 +33,11 @@ The toolchain file selects `x86_64-w64-mingw32-gcc`, `x86_64-w64-mingw32-g++` an
 cmake --build build
 ```
 
-The output is `dist/baseline.exe`.
+The output is `dist/baseline.exe`. Release builds use function and data sections, `--gc-sections` and
+`-s`, which reduces the stripped binary to about 1.9 MB.
+
+Do not add `-Os` with the MinGW-w64 GCC 16 toolchain used here: it produces an unresolved
+`std::string` move constructor at link time. Keep the default `-O2`/`-O3` release optimization.
 
 The target links the GCC and C++ runtimes statically. The Universal C Runtime is resolved from Windows, so
 no MinGW runtime DLL has to be shipped.

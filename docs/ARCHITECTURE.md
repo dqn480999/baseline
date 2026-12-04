@@ -45,6 +45,9 @@ read through `SoftwareLicensingProduct` and is informational only.
 
 `core/text` provides string conversion, formatting and line splitting helpers.
 
+`core/lowlevel` uses CPUID and inline assembly for CPU identification, RDTSC timing and a `rep stosb`
+secure wipe.
+
 `core/crash` installs an unhandled exception filter, a terminate handler, a new handler and a CRT invalid
 parameter handler. Crash reports are written next to the action logs.
 

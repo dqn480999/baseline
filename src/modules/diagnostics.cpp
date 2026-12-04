@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "core/log.hpp"
+#include "core/lowlevel.hpp"
 #include "core/paths.hpp"
 #include "core/process.hpp"
 #include "core/system.hpp"
@@ -16,14 +17,38 @@ namespace baseline::modules {
 
 namespace {
 
+std::wstring cpu_features(const CpuInfo& info) {
+    std::wstring features;
+    const auto append = [&features](bool enabled, const wchar_t* name) {
+        if (!enabled) {
+            return;
+        }
+        if (!features.empty()) {
+            features += L" ";
+        }
+        features += name;
+    };
+    append(info.sse2, L"SSE2");
+    append(info.avx, L"AVX");
+    append(info.avx2, L"AVX2");
+    append(info.aes, L"AES");
+    append(info.fma, L"FMA");
+    append(info.bmi1, L"BMI1");
+    append(info.bmi2, L"BMI2");
+    return features.empty() ? L"None" : features;
+}
+
 std::vector<std::wstring> snapshot_lines() {
     const Snapshot snapshot = collect_snapshot();
+    const CpuInfo cpu = cpu_info();
     std::vector<std::wstring> lines;
     lines.push_back(L"Computer: " + snapshot.computer_name);
     lines.push_back(L"User: " + snapshot.user_name);
     lines.push_back(L"Windows: " + snapshot.product_name + L" " + snapshot.display_version + L" build " +
                     snapshot.build);
     lines.push_back(L"CPU: " + snapshot.cpu);
+    lines.push_back(L"CPU vendor: " + cpu.vendor);
+    lines.push_back(L"CPU features: " + cpu_features(cpu));
     lines.push_back(L"GPU: " + snapshot.gpu);
     lines.push_back(L"Memory: " + text::format_bytes(snapshot.memory_bytes));
     lines.push_back(L"Uptime: " + text::format_duration(snapshot.uptime_ms));
@@ -93,6 +118,9 @@ std::wstring build_json() {
     json += L"  \"windows\": {\"product\": " + quote(snapshot.product_name) + L", \"build\": " +
             quote(snapshot.build) + L", \"display_version\": " + quote(snapshot.display_version) + L"},\n";
     json += L"  \"cpu\": " + quote(snapshot.cpu) + L",\n";
+    const CpuInfo cpu = cpu_info();
+    json += L"  \"cpu_vendor\": " + quote(cpu.vendor) + L",\n";
+    json += L"  \"cpu_features\": " + quote(cpu_features(cpu)) + L",\n";
     json += L"  \"gpu\": " + quote(snapshot.gpu) + L",\n";
     json += L"  \"memory_bytes\": " + std::to_wstring(snapshot.memory_bytes) + L",\n";
     json += L"  \"uptime_ms\": " + std::to_wstring(snapshot.uptime_ms) + L",\n";

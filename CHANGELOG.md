@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.6.0
+
+- Arrow-key navigation for the main menu and the consent screen, with Enter to confirm and Escape to go
+  back or decline.
+- Pastel theme with a flag stripe, a small mascot and the author name in the banner.
+- Low-level module: CPUID vendor, brand, family, model, stepping and feature flags, measured TSC frequency,
+  and a `rep stosb` secure wipe through inline assembly.
+- CPU details screen in System tools.
+- Release binary is stripped and section-garbage-collected, reduced from about 16 MB to about 1.9 MB.
+- Self test covers RDTSC, secure wipe and CPUID.
+- Author metadata set to daqn4809.
+
 ## 1.5.1
 
 - Captured child output is drained on a worker thread, with NUL stdin and a timeout, to prevent pipe

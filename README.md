@@ -1,5 +1,7 @@
 # Baseline
 
+Author: daqn4809
+
 Baseline is a console toolkit that prepares a Windows workstation for daily use. It combines a system audit,
 a privacy and debloat pass, performance tuning, software installation, diagnostics and an optional network
 helper in one keyboard-driven interface.
@@ -9,6 +11,7 @@ for Windows from Linux with a MinGW-w64 toolchain.
 
 ## Features
 
+- Pastel console theme with a small mascot, the author name and arrow-key navigation.
 - System audit: Windows edition and build, CPU, GPU, memory, uptime, license state, pending reboot, disks.
 - Quick setup: one confirmed pass over the recommended privacy and performance baseline.
 - Debloat and privacy: bundled applications, additional consumer apps, OneDrive, Xbox components, telemetry
@@ -30,7 +33,10 @@ for Windows from Linux with a MinGW-w64 toolchain.
 - Diagnostics and repair: system audit, text and JSON report export, `sfc /verifyonly`, `chkdsk /scan`,
   log access.
 - Batch changes offer a restore point before they run.
-- `--self-test` validates string conversion, paths, file and registry access, and command discovery.
+- `--self-test` validates string conversion, paths, file and registry access, command discovery, large
+  output capture, RDTSC, secure wipe and CPUID.
+- Low-level CPU details through CPUID, RDTSC and inline assembly, available in System tools.
+- Release binary is stripped and section-garbage-collected, about 1.9 MB.
 - System restore: create and list restore points, open System Protection settings.
 
 ## Safety

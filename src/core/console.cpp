@@ -17,17 +17,17 @@ const wchar_t* sequence(Color color) {
         case Color::normal:
             return L"\x1b[0m";
         case Color::accent:
-            return L"\x1b[38;5;45m";
+            return L"\x1b[38;5;218m";
         case Color::muted:
-            return L"\x1b[38;5;244m";
+            return L"\x1b[38;5;146m";
         case Color::success:
-            return L"\x1b[38;5;41m";
+            return L"\x1b[38;5;121m";
         case Color::warning:
-            return L"\x1b[38;5;214m";
+            return L"\x1b[38;5;222m";
         case Color::danger:
-            return L"\x1b[38;5;203m";
+            return L"\x1b[38;5;211m";
         case Color::strong:
-            return L"\x1b[1;97m";
+            return L"\x1b[1;38;5;183m";
     }
     return L"\x1b[0m";
 }

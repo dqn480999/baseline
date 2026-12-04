@@ -1,6 +1,7 @@
 #include "core/registry.hpp"
 
 #include <algorithm>
+#include <iterator>
 #include <cwctype>
 #include <vector>
 

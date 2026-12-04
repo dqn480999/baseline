@@ -5,7 +5,8 @@ consent screen to continue.
 
 ## Navigation
 
-- Main menu: press one highlighted key. No Enter is required. `X` or Escape exits.
+- Consent screen: left/right or up/down selects, Enter confirms, Escape declines, `Y` and `N` are shortcuts.
+- Main menu: arrow keys move, Enter selects. A highlighted letter also selects immediately. `X` or Escape exits.
 - Lists: press a number to run that entry immediately, or use arrow keys and Enter.
 - Multi-select lists: press a number to toggle that entry, Space to toggle the cursor entry, `A` to toggle
   all, Enter to apply, Escape to cancel.
@@ -174,6 +175,8 @@ The tools screen provides direct access to the system without hiding it behind a
   Windows tools.
 - Environment check prints the elevation state, account membership, Windows build, PowerShell and winget
   availability.
+- CPU details prints the CPUID vendor, brand, family, model, stepping, SSE2/AVX/AVX2/AES/FMA/BMI flags and a
+  measured TSC frequency.
 
 ## Diagnostics and repair
 

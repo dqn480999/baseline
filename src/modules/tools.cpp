@@ -4,6 +4,7 @@
 #include <vector>
 
 #include "core/log.hpp"
+#include "core/lowlevel.hpp"
 #include "core/paths.hpp"
 #include "core/process.hpp"
 #include "core/system.hpp"
@@ -48,6 +49,7 @@ void tools(Console& console) {
             {L"Disk Management", L"diskmgmt.msc", true},
             {L"System Properties", L"sysdm.cpl", true},
             {L"Environment check", L"Rights and tool availability", true},
+            {L"CPU details", L"CPUID, features and TSC frequency", true},
         };
         const int choice = ui::menu(console, L"SYSTEM TOOLS", entries);
         if (choice < 0) {
@@ -78,6 +80,29 @@ void tools(Console& console) {
             case 7:
                 environment(console);
                 break;
+            case 8: {
+                console.clear();
+                ui::banner(console);
+                ui::heading(console, L"CPU DETAILS");
+                const CpuInfo info = cpu_info();
+                ui::note(console, L"Vendor: " + info.vendor);
+                ui::note(console, L"Brand: " + info.brand);
+                ui::note(console, L"Family / model / stepping: " + std::to_wstring(info.family) + L" / " +
+                                      std::to_wstring(info.model) + L" / " + std::to_wstring(info.stepping));
+                ui::note(console, L"SSE2: " + std::wstring(info.sse2 ? L"yes" : L"no"));
+                ui::note(console, L"AVX: " + std::wstring(info.avx ? L"yes" : L"no"));
+                ui::note(console, L"AVX2: " + std::wstring(info.avx2 ? L"yes" : L"no"));
+                ui::note(console, L"AES: " + std::wstring(info.aes ? L"yes" : L"no"));
+                ui::note(console, L"FMA: " + std::wstring(info.fma ? L"yes" : L"no"));
+                ui::note(console, L"BMI1: " + std::wstring(info.bmi1 ? L"yes" : L"no"));
+                ui::note(console, L"BMI2: " + std::wstring(info.bmi2 ? L"yes" : L"no"));
+                const std::uint64_t start = read_tsc();
+                Sleep(100);
+                const std::uint64_t delta = read_tsc() - start;
+                ui::note(console, L"TSC: " + std::to_wstring(delta / 100000) + L" MHz (measured)");
+                ui::pause(console);
+                break;
+            }
             default:
                 break;
         }

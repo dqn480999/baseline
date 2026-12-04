@@ -13,7 +13,7 @@ current elevated session and finishes before control returns to the menu.
 
 ## Consent
 
-The consent screen explains the scope of changes. Press Enter or `Y` to continue and Escape to decline.
+The consent screen explains the scope of changes. Select Accept and continue with the arrow keys and Enter, or press `Y`. Escape or `N` declines.
 Declining writes a log entry and exits with code 0. No operation runs before consent.
 
 ## Confirmation

@@ -1,5 +1,6 @@
 #include "app/selftest.hpp"
 
+#include <array>
 #include <filesystem>
 #include <fstream>
 #include <string>
@@ -7,6 +8,7 @@
 #include <windows.h>
 
 #include "core/console.hpp"
+#include "core/lowlevel.hpp"
 #include "core/paths.hpp"
 #include "core/process.hpp"
 #include "core/registry.hpp"
@@ -79,6 +81,25 @@ int run_self_test() {
     }
     const ProcessResult captured = run(L"cmd.exe /c type \"" + flood.wstring() + L"\"", true);
     std::filesystem::remove(flood, error);
+    const std::uint64_t first_tsc = read_tsc();
+    volatile unsigned long spin = 0;
+    for (unsigned long index = 0; index < 100000; ++index) {
+        spin += index;
+    }
+    const std::uint64_t second_tsc = read_tsc();
+    check(console, L"RDTSC monotonic", second_tsc >= first_tsc && spin > 0);
+
+    std::array<unsigned char, 32> wipe{};
+    wipe.fill(0xA5);
+    secure_wipe(wipe.data(), wipe.size());
+    bool wiped = true;
+    for (const unsigned char byte : wipe) {
+        wiped = wiped && byte == 0;
+    }
+    check(console, L"Secure wipe", wiped);
+
+    check(console, L"CPUID vendor", !cpu_info().vendor.empty());
+
     check(console, L"Large output capture", captured.ok() && captured.output.size() > 400000,
           std::to_wstring(captured.output.size()));
 

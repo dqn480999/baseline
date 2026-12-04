@@ -83,70 +83,31 @@ void dispatch(Console& console, int id) {
 Application::Application(Console& console) : console_(console) {}
 
 bool Application::consent() {
-    console_.clear();
-    ui::banner(console_);
-    ui::heading(console_, L"BEFORE YOU CONTINUE");
-    ui::note(console_, L"Baseline changes Windows settings and runs system tools.");
-    ui::note(console_, L"Every action is explicit, confirmed and written to a local log.");
-    ui::note(console_, L"You are in control: nothing runs unless you select it.");
-    console_.line();
-    ui::warning(console_, L"Administrator rights are required.");
-    ui::note(console_, L"Press Enter or Y to continue, Esc to exit.");
-    console_.set(Color::strong);
-    console_.write(L"  Continue? ");
-    console_.reset();
-    const int key = read_key();
-    console_.line();
-    return key == 13 || key == 'y' || key == 'Y';
+    const std::vector<std::wstring> lines = {
+        L"Baseline changes Windows settings and runs system tools.",
+        L"Every action is explicit, confirmed and written to a local log.",
+        L"You are in control: nothing runs unless you select it.",
+        L"Administrator rights are required.",
+        L"Use the arrow keys and Enter to choose.",
+    };
+    return ui::consent_screen(console_, L"BEFORE YOU CONTINUE", lines);
 }
 
 void Application::main_loop() {
     const Snapshot snapshot = collect_snapshot();
     const std::wstring context = snapshot.computer_name + L"  |  " + snapshot.product_name + L" " +
                                  snapshot.build + L"  |  " + (snapshot.administrator ? L"elevated" : L"standard");
+    std::vector<ui::MenuEntry> entries;
+    entries.reserve(std::size(options));
+    for (const auto& option : options) {
+        entries.push_back({option.label, option.hint, true, option.key});
+    }
     while (true) {
-        console_.clear();
-        ui::banner(console_);
-        ui::heading(console_, L"MAIN MENU");
-        ui::note(console_, context);
-        console_.line();
-        for (const auto& option : options) {
-            console_.set(Color::accent);
-            console_.write(L"   [");
-            console_.write(std::wstring(1, static_cast<wchar_t>(std::towupper(option.key))));
-            console_.write(L"]  ");
-            console_.set(Color::normal);
-            console_.write(option.label);
-            if (option.hint[0] != L'\0') {
-                console_.set(Color::muted);
-                console_.write(L"   " + std::wstring(option.hint));
-            }
-            console_.reset();
-            console_.line();
-        }
-        ui::footer(console_, L"Press a highlighted key. Esc exits.");
-
-        const int key = read_key();
-        if (key == 27) {
+        const int chosen = ui::menu(console_, L"MAIN MENU", entries, 0, context);
+        if (chosen < 0) {
             return;
         }
-        int chosen = -1;
-        for (std::size_t index = 0; index < std::size(options); ++index) {
-            if (key == options[index].key || key == std::towupper(options[index].key)) {
-                chosen = static_cast<int>(index);
-                break;
-            }
-        }
-        if (chosen < 0 && key >= '1' && key <= '9') {
-            const int index = key - '1';
-            if (index < static_cast<int>(std::size(options))) {
-                chosen = index;
-            }
-        }
-        if (chosen < 0) {
-            continue;
-        }
-        if (chosen == static_cast<int>(std::size(options)) - 1) {
+        if (chosen == static_cast<int>(entries.size()) - 1) {
             return;
         }
         log(Level::info, L"Menu: " + std::wstring(options[chosen].label));

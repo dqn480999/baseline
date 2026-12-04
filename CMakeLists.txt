@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(baseline VERSION 1.5.1 LANGUAGES CXX RC)
+project(baseline VERSION 1.6.0 LANGUAGES CXX RC)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -18,6 +18,7 @@ add_executable(baseline
     src/core/console.cpp
     src/core/crash.cpp
     src/core/log.cpp
+    src/core/lowlevel.cpp
     src/core/paths.cpp
     src/core/process.cpp
     src/core/registry.cpp
@@ -41,8 +42,14 @@ add_executable(baseline
 
 target_include_directories(baseline PRIVATE src)
 target_compile_definitions(baseline PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX WINVER=0x0A00 _WIN32_WINNT=0x0A00)
-target_compile_options(baseline PRIVATE -Wall -Wextra -Wpedantic)
-target_link_options(baseline PRIVATE -static -static-libgcc -static-libstdc++)
+target_compile_options(baseline PRIVATE
+    -Wall -Wextra -Wpedantic
+    "$<$<CONFIG:Release>:-ffunction-sections>"
+    "$<$<CONFIG:Release>:-fdata-sections>")
+target_link_options(baseline PRIVATE
+    -static -static-libgcc -static-libstdc++
+    "$<$<CONFIG:Release>:-Wl,--gc-sections>"
+    "$<$<CONFIG:Release>:-s>")
 target_link_libraries(baseline PRIVATE advapi32 shell32 ole32 user32 shlwapi)
 
 set_target_properties(baseline PROPERTIES
