@@ -164,7 +164,8 @@ flag performs the same removal and blocking without the interface and is intende
 The Software menu contains a Browsers screen:
 
 - Update all packages runs `winget upgrade --all` for every package with a newer version.
-- Install Firefox and Install Chrome use winget with silent flags.
+- Install Firefox and Install Chrome use winget and fall back to the official installer when winget fails.
+- Direct downloads use `curl.exe` and fall back to PowerShell. The file is validated by size before launch.
 - Download Firefox installer and Download Chrome installer fetch the official installers to the user
   Downloads folder and start the installer.
 - Open Downloads opens the folder.

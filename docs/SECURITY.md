@@ -36,7 +36,8 @@ Baseline performs network access only in two cases:
 
 1. The user confirms a Zapret download. The request goes to the GitHub API and the release asset URL returned
    by that API.
-2. The user starts a winget installation. Network access is performed by winget.
+2. The user starts a winget installation or a browser download. winget performs its own network access;
+   browser downloads use `curl.exe` with a PowerShell fallback and write only to the user Downloads folder.
 
 There is no telemetry, analytics, update check or background synchronization.
 

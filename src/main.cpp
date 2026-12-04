@@ -7,6 +7,7 @@
 #include "app/selftest.hpp"
 #include "core/console.hpp"
 #include "core/crash.hpp"
+#include "core/download.hpp"
 #include "core/paths.hpp"
 #include "core/process.hpp"
 #include "core/registry.hpp"
@@ -43,6 +44,24 @@ int main(int argc, char** argv) {
     try {
         if (argc > 1) {
             const std::string flag = argv[1];
+            if (flag == "--download-test") {
+                baseline::Console console;
+                if (argc < 3) {
+                    console.line(L"usage: baseline.exe --download-test <url>");
+                    return 2;
+                }
+                const baseline::DownloadResult result =
+                    baseline::download_file(baseline::text::from_utf8(argv[2]), L"baseline-download-test.bin");
+                if (result.ok) {
+                    console.line(L"OK: " + result.file.wstring());
+                    return 0;
+                }
+                console.line(L"FAILED: " + result.message);
+                for (const auto& line : baseline::text::lines(result.output)) {
+                    console.line(line);
+                }
+                return 1;
+            }
             if (flag == "--self-test") {
                 return baseline::run_self_test();
             }
@@ -54,7 +73,7 @@ int main(int argc, char** argv) {
             }
             if (flag == "--version") {
                 baseline::Console console;
-                console.line(L"Baseline 1.9.0 by daqn4809");
+                console.line(L"Baseline 1.9.1 by daqn4809");
                 return 0;
             }
         }

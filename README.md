@@ -25,7 +25,7 @@ for Windows from Linux with a MinGW-w64 toolchain.
   Delivery Optimization peer uploads and Edge extras that are not exposed in the settings interface.
 - Performance and gaming: power plan, Game Mode, GPU scheduling, Game DVR, startup delay, scheduling
   priority, transparency, hibernation.
-- Software: a curated winget catalog, browser installation and direct download for Firefox and Chrome,
+- Software: a curated winget catalog, browser installation and direct download for Firefox and Chrome through `curl.exe` with a PowerShell fallback,
   Windows Memory Diagnostic, installed application list.
 - Unwanted software guard: detects and removes known unwanted processes, services, startup entries and
   uninstall entries, blocks known executables through Image File Execution Options, enables Defender PUA
@@ -45,7 +45,7 @@ for Windows from Linux with a MinGW-w64 toolchain.
 - `--self-test` validates string conversion, paths, file and registry access, command discovery, large
   output capture, RDTSC, secure wipe and CPUID.
 - Low-level CPU details through CPUID, RDTSC and inline assembly, available in System tools.
-- Release binary is stripped and section-garbage-collected, about 2.1 MB.
+- Release binary is stripped and section-garbage-collected, about 2.2 MB.
 - System restore: create and list restore points, open System Protection settings.
 
 ## Safety
@@ -94,6 +94,7 @@ then the consent screen, with the arrow keys and Enter. Press one highlighted ke
 dist\baseline.exe --check
 dist\baseline.exe --version
 dist\baseline.exe --self-test
+dist\baseline.exe --download-test https://www.example.com
 dist\baseline.exe --guard
 ```
 

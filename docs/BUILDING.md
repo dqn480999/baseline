@@ -34,7 +34,7 @@ cmake --build build
 ```
 
 The output is `dist/baseline.exe`. Release builds use function and data sections, `--gc-sections` and
-`-s`, which reduces the stripped binary to about 2.1 MB.
+`-s`, which reduces the stripped binary to about 2.2 MB.
 
 Do not add `-Os` with the MinGW-w64 GCC 16 toolchain used here: it produces an unresolved
 `std::string` move constructor at link time. Keep the default `-O2`/`-O3` release optimization.
@@ -70,6 +70,14 @@ wine dist/baseline.exe --self-test
 
 The self test covers UTF-8 conversion, JSON escaping, the ProgramData layout, file access, registry access
 and command discovery. It exits non-zero when a check fails.
+
+Download diagnostics:
+
+```bash
+wine dist/baseline.exe --download-test https://www.example.com
+```
+
+The command uses the same `curl.exe` and PowerShell fallback as the download screens.
 
 ## Packaging
 

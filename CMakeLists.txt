@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(baseline VERSION 1.9.0 LANGUAGES CXX RC)
+project(baseline VERSION 1.9.1 LANGUAGES CXX RC)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -17,6 +17,7 @@ add_executable(baseline
     src/app/selftest.cpp
     src/core/console.cpp
     src/core/crash.cpp
+    src/core/download.cpp
     src/core/log.cpp
     src/core/lowlevel.cpp
     src/diagnostics/health.cpp

@@ -3,6 +3,7 @@
 #include <string>
 #include <vector>
 
+#include "core/download.hpp"
 #include "core/log.hpp"
 #include "core/paths.hpp"
 #include "core/process.hpp"
@@ -36,16 +37,47 @@ const std::vector<Package> catalog = {
     {L"Microsoft.PowerToys", L"PowerToys", L"Windows utilities"},
     {L"ShareX.ShareX", L"ShareX", L"Screenshots and capture"},
     {L"qBittorrent.qBittorrent", L"qBittorrent", L"BitTorrent client"},
-    {L"HWiNFO.HWiNFO", L"HWiNFO", L"Hardware monitoring"},
+    {L"REALiX.HWiNFO", L"HWiNFO", L"Hardware monitoring"},
     {L"CrystalDewWorld.CrystalDiskInfo", L"CrystalDiskInfo", L"Drive health"},
 };
 
-bool ensure_winget(Console& console) {
+std::wstring winget_command() {
     if (command_exists(L"winget")) {
+        return L"winget";
+    }
+    wchar_t buffer[32768]{};
+    const DWORD size = GetEnvironmentVariableW(L"LOCALAPPDATA", buffer, static_cast<DWORD>(std::size(buffer)));
+    if (size > 0) {
+        const std::filesystem::path candidate =
+            std::filesystem::path(buffer) / L"Microsoft\\WindowsApps\\winget.exe";
+        std::error_code error;
+        if (std::filesystem::exists(candidate, error)) {
+            return L"\"" + candidate.wstring() + L"\"";
+        }
+    }
+    return L"winget";
+}
+
+bool ensure_winget(Console& console) {
+    if (winget_command() != L"winget" || command_exists(L"winget")) {
         return true;
     }
     ui::failure(console, L"winget is not available. Install App Installer from the Microsoft Store.");
     return false;
+}
+
+ProcessResult run_winget(const std::wstring& arguments) {
+    return run(winget_command() + L" " + arguments, true);
+}
+
+void show_tail(Console& console, const ProcessResult& result) {
+    const auto lines = text::lines(result.output);
+    const std::size_t start = lines.size() > 5 ? lines.size() - 5 : 0;
+    for (std::size_t index = start; index < lines.size(); ++index) {
+        if (!lines[index].empty()) {
+            ui::note(console, lines[index]);
+        }
+    }
 }
 
 void install_packages(Console& console) {
@@ -77,10 +109,10 @@ void install_packages(Console& console) {
         console.set(Color::normal);
         console.line(L"  Installing: " + std::wstring(package.label));
         console.reset();
-        std::wstring command = L"winget install --id ";
-        command += package.id;
-        command += L" -e --silent --disable-interactivity --accept-package-agreements --accept-source-agreements";
-        const ProcessResult result = run(command, true);
+        std::wstring arguments = L"install --id ";
+        arguments += package.id;
+        arguments += L" --source winget -e --silent --accept-package-agreements --accept-source-agreements";
+        const ProcessResult result = run_winget(arguments);
         log(result.ok() ? Level::success : Level::warning,
             L"Install " + std::wstring(package.id) + L" exit " + std::to_wstring(result.exit_code));
         if (result.ok()) {
@@ -109,40 +141,44 @@ void update_all(Console& console) {
     if (!ui::confirm(console, L"Update all packages now?", false)) {
         return;
     }
-    const ProcessResult result = run(
-        L"winget upgrade --all --silent --include-unknown --disable-interactivity --accept-package-agreements "
-        L"--accept-source-agreements",
-        true);
+    const ProcessResult result = run_winget(
+        L"upgrade --all --include-unknown --silent --accept-package-agreements --accept-source-agreements");
     log(result.ok() ? Level::success : Level::warning, L"winget upgrade all exit " + std::to_wstring(result.exit_code));
     if (result.ok()) {
         ui::success(console, L"Package update finished");
     } else {
         ui::warning(console, L"Package update finished with code " + std::to_wstring(result.exit_code));
+        show_tail(console, result);
     }
     ui::pause(console);
 }
 
-void install_browser(Console& console, const wchar_t* id, const wchar_t* label) {
+void download_browser(Console& console, const wchar_t* url, const wchar_t* filename, const wchar_t* label);
+
+void install_browser(Console& console, const wchar_t* id, const wchar_t* label, const wchar_t* url,
+                     const wchar_t* filename) {
     if (!ensure_winget(console)) {
-        ui::pause(console);
+        download_browser(console, url, filename, label);
         return;
     }
     console.clear();
     ui::banner(console);
     ui::heading(console, L"BROWSER INSTALLATION");
     console.line(L"  Installing: " + std::wstring(label));
-    std::wstring command = L"winget install --id ";
-    command += id;
-    command += L" -e --silent --disable-interactivity --accept-package-agreements --accept-source-agreements";
-    const ProcessResult result = run(command, true);
+    std::wstring arguments = L"install --id ";
+    arguments += id;
+    arguments += L" --source winget -e --silent --accept-package-agreements --accept-source-agreements";
+    const ProcessResult result = run_winget(arguments);
     log(result.ok() ? Level::success : Level::warning,
         L"Install " + std::wstring(id) + L" exit " + std::to_wstring(result.exit_code));
     if (result.ok()) {
         ui::success(console, std::wstring(label) + L" installed");
-    } else {
-        ui::failure(console, std::wstring(label) + L" failed, exit code " + std::to_wstring(result.exit_code));
+        ui::pause(console);
+        return;
     }
-    ui::pause(console);
+    ui::warning(console, L"winget failed, downloading the official installer");
+    show_tail(console, result);
+    download_browser(console, url, filename, label);
 }
 
 void download_browser(Console& console, const wchar_t* url, const wchar_t* filename, const wchar_t* label) {
@@ -150,23 +186,17 @@ void download_browser(Console& console, const wchar_t* url, const wchar_t* filen
     ui::banner(console);
     ui::heading(console, L"BROWSER DOWNLOAD");
     console.line(L"  Downloading: " + std::wstring(label));
-    std::wstring script = L"$ErrorActionPreference = 'Stop'\r\n";
-    script += L"[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12\r\n";
-    script += L"$out = Join-Path $env:USERPROFILE 'Downloads\\";
-    script += filename;
-    script += L"'\r\n";
-    script += L"Invoke-WebRequest -Uri '";
-    script += url;
-    script += L"' -OutFile $out -UseBasicParsing\r\n";
-    script += L"Start-Process $out\r\n";
-    script += L"'Downloaded ' + $out\r\n";
-    const ProcessResult result = run_powershell(script);
-    const auto output = text::lines(result.output);
-    if (result.ok()) {
-        ui::success(console, output.empty() ? L"Download complete" : output.back());
+    const DownloadResult result = download_file(url, filename);
+    if (result.ok) {
+        ui::success(console, result.message);
+        const std::wstring command = L"cmd.exe /c start \"\" \"" + result.file.wstring() + L"\"";
+        if (!run(command, false).started) {
+            ui::warning(console, L"Downloaded, but the installer could not be started");
+        }
     } else {
-        ui::failure(console, L"Download failed");
-        for (const auto& line : output) {
+        ui::failure(console, result.message);
+        const auto lines = text::lines(result.output);
+        for (const auto& line : lines) {
             ui::note(console, line);
         }
     }
@@ -176,8 +206,8 @@ void download_browser(Console& console, const wchar_t* url, const wchar_t* filen
 void browsers(Console& console) {
     while (true) {
         const std::vector<ui::MenuEntry> entries = {
-            {L"Install Firefox", L"winget package", true},
-            {L"Install Chrome", L"winget package", true},
+            {L"Install Firefox", L"winget, falls back to the official installer", true},
+            {L"Install Chrome", L"winget, falls back to the official installer", true},
             {L"Download Firefox installer", L"Official Mozilla download", true},
             {L"Download Chrome installer", L"Official Google download", true},
             {L"Open Downloads", L"Browse downloaded installers", true},
@@ -188,10 +218,14 @@ void browsers(Console& console) {
         }
         switch (choice) {
             case 0:
-                install_browser(console, L"Mozilla.Firefox", L"Firefox");
+                install_browser(console, L"Mozilla.Firefox", L"Firefox",
+                                L"https://download.mozilla.org/?product=firefox-latest-ssl&os=win64&lang=en-US",
+                                L"FirefoxSetup.exe");
                 break;
             case 1:
-                install_browser(console, L"Google.Chrome", L"Chrome");
+                install_browser(console, L"Google.Chrome", L"Chrome",
+                                L"https://dl.google.com/chrome/install/ChromeStandaloneSetup64.exe",
+                                L"ChromeStandaloneSetup64.exe");
                 break;
             case 2:
                 download_browser(console, L"https://download.mozilla.org/?product=firefox-latest-ssl&os=win64&lang=en-US",
@@ -202,7 +236,7 @@ void browsers(Console& console) {
                                  L"ChromeStandaloneSetup64.exe", L"Chrome");
                 break;
             case 4:
-                run(L"explorer.exe \"" + paths::downloads_dir().wstring() + L"\"", false);
+                baseline::run(L"explorer.exe \"" + paths::downloads_dir().wstring() + L"\"", false);
                 break;
             default:
                 break;

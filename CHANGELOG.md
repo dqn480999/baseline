@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.9.1
+
+- Browser downloads use `curl.exe` with a PowerShell fallback, official Mozilla and Google URLs, size
+  validation and direct installer launch.
+- winget calls resolve the real `winget.exe` path, use the `winget` source, drop the incompatible
+  `--disable-interactivity` flag, retry-friendly arguments and show the output tail on failure.
+- Browser installation falls back to the official installer when winget fails.
+- Zapret API and archive download use `curl.exe` with a PowerShell fallback.
+- Corrected the HWiNFO package identifier to `REALiX.HWiNFO`.
+- Added `--download-test <url>` for network diagnostics.
+
 ## 1.9.0
 
 - Disclaimer screen before consent on every launch.

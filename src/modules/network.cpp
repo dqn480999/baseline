@@ -80,14 +80,25 @@ void install_zapret(Console& console) {
 $ErrorActionPreference = 'Stop'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $api = 'https://api.github.com/repos/Flowseal/zapret-discord-youtube/releases/latest'
-$release = Invoke-RestMethod -Uri $api -Headers @{ 'User-Agent' = 'Baseline' }
+if (Get-Command curl.exe -ErrorAction SilentlyContinue) {
+    $json = & curl.exe -s -L -H 'User-Agent: Baseline' $api
+    if ($LASTEXITCODE -ne 0) { throw 'GitHub API request failed' }
+    $release = $json | ConvertFrom-Json
+} else {
+    $release = Invoke-RestMethod -Uri $api -Headers @{ 'User-Agent' = 'Baseline' }
+}
 $asset = $release.assets | Where-Object { $_.name -like '*.zip' } | Select-Object -First 1
 if ($null -eq $asset) { throw 'Release archive not found' }
 $target = Join-Path $env:ProgramData 'Baseline\zapret'
 $work = Join-Path $env:TEMP ('baseline-zapret-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Force -Path $work | Out-Null
 $zip = Join-Path $work 'release.zip'
-Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $zip -UseBasicParsing
+if (Get-Command curl.exe -ErrorAction SilentlyContinue) {
+    & curl.exe -L --fail --retry 3 --connect-timeout 20 --silent --show-error -o $zip $asset.browser_download_url
+    if ($LASTEXITCODE -ne 0) { throw 'Release download failed' }
+} else {
+    Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $zip -UseBasicParsing
+}
 $expanded = Join-Path $work 'expanded'
 Expand-Archive -Path $zip -DestinationPath $expanded -Force
 $marker = Get-ChildItem -Path $expanded -Recurse -Filter 'service.bat' | Select-Object -First 1
