@@ -68,6 +68,7 @@ actions, runs them sequentially, prints a result line per action and returns a s
 | `restore` | Creates and lists restore points |
 | `quick_setup` | Applies a curated safe subset of the other modules |
 | `tools` | Opens standard system tools and prints an environment check |
+| `guard` | Detects and blocks known unwanted software and enables PUA and SmartScreen protection |
 
 ## Execution model
 

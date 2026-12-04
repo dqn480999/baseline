@@ -41,7 +41,7 @@ int main(int argc, char** argv) {
             }
             if (flag == "--version") {
                 baseline::Console console;
-                console.line(L"Baseline 1.1.0");
+                console.line(L"Baseline 1.2.0");
                 return 0;
             }
         }

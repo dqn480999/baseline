@@ -47,6 +47,11 @@ bool remove_value(HKEY root, std::wstring_view subkey, std::wstring_view name) {
     return status == ERROR_SUCCESS;
 }
 
+bool remove_key(HKEY root, std::wstring_view subkey) {
+    const LSTATUS status = RegDeleteKeyExW(root, std::wstring(subkey).c_str(), KEY_WOW64_64KEY, 0);
+    return status == ERROR_SUCCESS;
+}
+
 std::optional<DWORD> get_dword(HKEY root, std::wstring_view subkey, std::wstring_view name) {
     HKEY key = nullptr;
     if (RegOpenKeyExW(root, std::wstring(subkey).c_str(), 0, read_flags, &key) != ERROR_SUCCESS) {

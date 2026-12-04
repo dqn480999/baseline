@@ -11,11 +11,16 @@ for Windows from Linux with a MinGW-w64 toolchain.
 
 - System audit: Windows edition and build, CPU, GPU, memory, uptime, license state, pending reboot, disks.
 - Quick setup: one confirmed pass over the recommended privacy and performance baseline.
-- Debloat and privacy: bundled applications, telemetry services and policy, advertising identifiers,
-  suggestions, Copilot, Cortana, activity history, Start web results, widgets, feedback prompts.
+- Debloat and privacy: bundled applications, additional consumer apps, OneDrive, Xbox components, telemetry
+  services and scheduled tasks, consumer features, advertising identifiers, suggestions, Copilot, Cortana,
+  activity history, Start web results, widgets, feedback prompts.
 - Performance and gaming: power plan, Game Mode, GPU scheduling, Game DVR, startup delay, scheduling
   priority, transparency, hibernation.
-- Software: a curated winget catalog, Windows Memory Diagnostic, installed application list.
+- Software: a curated winget catalog, browser installation and direct download for Firefox and Chrome,
+  Windows Memory Diagnostic, installed application list.
+- Unwanted software guard: detects and removes known unwanted processes, services, startup entries and
+  uninstall entries, blocks known executables through Image File Execution Options, enables Defender PUA
+  protection and SmartScreen.
 - Network: install and update the Zapret package from its upstream release, open the service tool,
   inspect service state, remove services.
 - System tools: elevated PowerShell and Command Prompt, Registry Editor, Services, Task Manager,

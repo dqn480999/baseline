@@ -28,5 +28,6 @@ Snapshot collect_snapshot();
 std::wstring activation_summary();
 std::wstring pending_reboot_summary();
 std::vector<std::wstring> disk_summary();
+bool process_running(std::wstring_view name);
 
 }

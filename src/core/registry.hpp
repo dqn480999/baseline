@@ -12,6 +12,7 @@ bool set_dword(HKEY root, std::wstring_view subkey, std::wstring_view name, DWOR
 bool set_string(HKEY root, std::wstring_view subkey, std::wstring_view name, std::wstring_view value);
 bool set_expand_string(HKEY root, std::wstring_view subkey, std::wstring_view name, std::wstring_view value);
 bool remove_value(HKEY root, std::wstring_view subkey, std::wstring_view name);
+bool remove_key(HKEY root, std::wstring_view subkey);
 std::optional<DWORD> get_dword(HKEY root, std::wstring_view subkey, std::wstring_view name);
 std::optional<std::wstring> get_string(HKEY root, std::wstring_view subkey, std::wstring_view name);
 bool key_exists(HKEY root, std::wstring_view subkey);

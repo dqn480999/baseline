@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(baseline VERSION 1.1.0 LANGUAGES CXX RC)
+project(baseline VERSION 1.2.0 LANGUAGES CXX RC)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -33,6 +33,7 @@ add_executable(baseline
     src/modules/restore.cpp
     src/modules/quick_setup.cpp
     src/modules/tools.cpp
+    src/modules/guard.cpp
     resources/baseline.rc
 )
 

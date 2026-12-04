@@ -94,6 +94,94 @@ void install_packages(Console& console) {
     ui::pause(console);
 }
 
+
+void install_browser(Console& console, const wchar_t* id, const wchar_t* label) {
+    if (!ensure_winget(console)) {
+        ui::pause(console);
+        return;
+    }
+    console.clear();
+    ui::banner(console);
+    ui::heading(console, L"BROWSER INSTALLATION");
+    console.line(L"  Installing: " + std::wstring(label));
+    std::wstring command = L"winget install --id ";
+    command += id;
+    command += L" -e --silent --disable-interactivity --accept-package-agreements --accept-source-agreements";
+    const ProcessResult result = run(command, true);
+    log(result.ok() ? Level::success : Level::warning,
+        L"Install " + std::wstring(id) + L" exit " + std::to_wstring(result.exit_code));
+    if (result.ok()) {
+        ui::success(console, std::wstring(label) + L" installed");
+    } else {
+        ui::failure(console, std::wstring(label) + L" failed, exit code " + std::to_wstring(result.exit_code));
+    }
+    ui::pause(console);
+}
+
+void download_browser(Console& console, const wchar_t* url, const wchar_t* filename, const wchar_t* label) {
+    console.clear();
+    ui::banner(console);
+    ui::heading(console, L"BROWSER DOWNLOAD");
+    console.line(L"  Downloading: " + std::wstring(label));
+    std::wstring script = L"$ErrorActionPreference = 'Stop'\r\n";
+    script += L"$out = Join-Path $env:USERPROFILE 'Downloads\\";
+    script += filename;
+    script += L"'\r\n";
+    script += L"Invoke-WebRequest -Uri '";
+    script += url;
+    script += L"' -OutFile $out -UseBasicParsing\r\n";
+    script += L"Start-Process $out\r\n";
+    script += L"'Downloaded ' + $out\r\n";
+    const ProcessResult result = run_powershell(script);
+    const auto output = text::lines(result.output);
+    if (result.ok()) {
+        ui::success(console, output.empty() ? L"Download complete" : output.back());
+    } else {
+        ui::failure(console, L"Download failed");
+        for (const auto& line : output) {
+            ui::note(console, line);
+        }
+    }
+    ui::pause(console);
+}
+
+void browsers(Console& console) {
+    while (true) {
+        const std::vector<ui::MenuEntry> entries = {
+            {L"Install Firefox", L"winget package", true},
+            {L"Install Chrome", L"winget package", true},
+            {L"Download Firefox installer", L"Official Mozilla download", true},
+            {L"Download Chrome installer", L"Official Google download", true},
+            {L"Open Downloads", L"Browse downloaded installers", true},
+        };
+        const int choice = ui::menu(console, L"BROWSERS", entries);
+        if (choice < 0) {
+            return;
+        }
+        switch (choice) {
+            case 0:
+                install_browser(console, L"Mozilla.Firefox", L"Firefox");
+                break;
+            case 1:
+                install_browser(console, L"Google.Chrome", L"Chrome");
+                break;
+            case 2:
+                download_browser(console, L"https://download.mozilla.org/?product=firefox-latest-ssl&os=win64&lang=en-US",
+                                 L"FirefoxSetup.exe", L"Firefox");
+                break;
+            case 3:
+                download_browser(console, L"https://dl.google.com/chrome/install/ChromeStandaloneSetup64.exe",
+                                 L"ChromeStandaloneSetup64.exe", L"Chrome");
+                break;
+            case 4:
+                run(L"explorer.exe \"%USERPROFILE%\\Downloads\"", false);
+                break;
+            default:
+                break;
+        }
+    }
+}
+
 void memory_diagnostic(Console& console) {
     console.clear();
     ui::banner(console);
@@ -117,6 +205,7 @@ void software(Console& console) {
     while (true) {
         const std::vector<ui::MenuEntry> entries = {
             {L"Install software", L"winget package catalog", true},
+            {L"Browsers", L"Firefox and Chrome", true},
             {L"Windows Memory Diagnostic", L"Schedule a RAM test", true},
             {L"Installed applications", L"Open the classic app list", true},
             {L"Check winget", L"Verify App Installer availability", true},
@@ -130,12 +219,15 @@ void software(Console& console) {
                 install_packages(console);
                 break;
             case 1:
-                memory_diagnostic(console);
+                browsers(console);
                 break;
             case 2:
-                run(L"control appwiz.cpl", false);
+                memory_diagnostic(console);
                 break;
             case 3:
+                run(L"control appwiz.cpl", false);
+                break;
+            case 4:
                 console.clear();
                 ui::banner(console);
                 ui::heading(console, L"WINGET STATUS");

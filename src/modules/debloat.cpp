@@ -34,6 +34,17 @@ Outcome remove_bundled_apps() {
 $ErrorActionPreference = 'SilentlyContinue'
 $patterns = @(
     'Microsoft.3DBuilder',
+    'Microsoft.Microsoft3DViewer',
+    'Microsoft.MixedReality.Portal',
+    'Microsoft.OneConnect',
+    'Microsoft.Print3D',
+    'Microsoft.Wallet',
+    'Microsoft.OutlookForWindows',
+    'Microsoft.Copilot',
+    'Microsoft.PowerAutomateDesktop',
+    'Microsoft.Todos',
+    'Microsoft.BingFinance',
+    'Microsoft.BingSports',
     'Microsoft.BingNews',
     'Microsoft.BingWeather',
     'Microsoft.BingSearch',
@@ -81,6 +92,127 @@ foreach ($package in $provisioned) {
         return Outcome::failure(L"Cannot start PowerShell");
     }
     return Outcome::success(L"Bundled applications removed");
+}
+
+
+Outcome remove_one_drive() {
+    const wchar_t* script = LR"(
+$ErrorActionPreference = 'SilentlyContinue'
+Get-Process OneDrive | Stop-Process -Force
+$setup = Join-Path $env:SystemRoot 'SysWOW64\OneDriveSetup.exe'
+if (-not (Test-Path $setup)) { $setup = Join-Path $env:SystemRoot 'System32\OneDriveSetup.exe' }
+if (Test-Path $setup) { Start-Process -FilePath $setup -ArgumentList '/uninstall' -Wait -NoNewWindow }
+Remove-Item -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name 'OneDrive' -ErrorAction SilentlyContinue
+'OneDrive removed'
+)";
+    const ProcessResult result = run_powershell(script);
+    if (!result.ok()) {
+        return Outcome::failure(L"OneDrive could not be removed");
+    }
+    return Outcome::success(L"OneDrive removed");
+}
+
+Outcome remove_extra_apps() {
+    const wchar_t* script = LR"(
+$ErrorActionPreference = 'SilentlyContinue'
+$patterns = @(
+    'Microsoft.Microsoft3DViewer',
+    'Microsoft.MixedReality.Portal',
+    'Microsoft.OneConnect',
+    'Microsoft.Print3D',
+    'Microsoft.Wallet',
+    'Microsoft.OutlookForWindows',
+    'Microsoft.Copilot',
+    'Microsoft.PowerAutomateDesktop',
+    'Microsoft.Todos',
+    'Microsoft.BingFinance',
+    'Microsoft.BingSports',
+    'Microsoft.549981C3F5F10'
+)
+$removed = 0
+foreach ($package in Get-AppxPackage -AllUsers) {
+    foreach ($pattern in $patterns) {
+        if ($package.Name -like $pattern) {
+            Remove-AppxPackage -Package $package.PackageFullName -AllUsers -ErrorAction SilentlyContinue
+            $removed++
+            break
+        }
+    }
+}
+"Removed packages: $removed"
+)";
+    const ProcessResult result = run_powershell(script);
+    if (!result.ok()) {
+        return Outcome::failure(L"Additional applications could not be removed");
+    }
+    return Outcome::success(L"Additional consumer applications removed");
+}
+
+Outcome remove_xbox() {
+    const wchar_t* script = LR"(
+$ErrorActionPreference = 'SilentlyContinue'
+$patterns = @(
+    'Microsoft.XboxApp',
+    'Microsoft.XboxGamingOverlay',
+    'Microsoft.XboxSpeechToTextOverlay',
+    'Microsoft.Xbox.TCUI',
+    'Microsoft.GamingApp'
+)
+$removed = 0
+foreach ($package in Get-AppxPackage -AllUsers) {
+    foreach ($pattern in $patterns) {
+        if ($package.Name -like $pattern) {
+            Remove-AppxPackage -Package $package.PackageFullName -AllUsers -ErrorAction SilentlyContinue
+            $removed++
+            break
+        }
+    }
+}
+"Removed packages: $removed"
+)";
+    const ProcessResult result = run_powershell(script);
+    if (!result.ok()) {
+        return Outcome::failure(L"Xbox components could not be removed");
+    }
+    return Outcome::success(L"Xbox components removed");
+}
+
+Outcome disable_telemetry_tasks() {
+    const wchar_t* script = LR"(
+$tasks = @(
+    '\Microsoft\Windows\Application Experience\Microsoft Compatibility Appraiser',
+    '\Microsoft\Windows\Application Experience\ProgramDataUpdater',
+    '\Microsoft\Windows\Autochk\Proxy',
+    '\Microsoft\Windows\Customer Experience Improvement Program\Consolidator',
+    '\Microsoft\Windows\Customer Experience Improvement Program\UsbCeip',
+    '\Microsoft\Windows\Feedback\Siuf\DmClient',
+    '\Microsoft\Windows\Feedback\Siuf\DmClientOnScenarioDownload'
+)
+foreach ($task in $tasks) { schtasks /Change /TN $task /Disable | Out-Null }
+'Telemetry tasks disabled'
+)";
+    const ProcessResult result = run_powershell(script);
+    if (!result.ok()) {
+        return Outcome::failure(L"Telemetry tasks could not be disabled");
+    }
+    return Outcome::success(L"Telemetry scheduled tasks disabled");
+}
+
+Outcome disable_consumer_features() {
+    return apply_registry(
+        {
+            [] {
+                return registry::set_dword(HKEY_LOCAL_MACHINE,
+                                           L"SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent",
+                                           L"DisableWindowsConsumerFeatures", 1);
+            },
+            [] {
+                return registry::set_dword(HKEY_LOCAL_MACHINE,
+                                           L"SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent",
+                                           L"DisableCloudOptimizedContent", 1);
+            },
+        },
+        L"Consumer features disabled");
 }
 
 Outcome disable_telemetry_services() {
@@ -253,9 +385,24 @@ void debloat(Console& console) {
         {L"Remove bundled applications",
          L"Consumer apps, games and promotions",
          [] { return remove_bundled_apps(); }},
+        {L"Remove additional consumer apps",
+         L"3D Viewer, Print 3D, Wallet, Copilot, Todos",
+         [] { return remove_extra_apps(); }},
+        {L"Remove OneDrive",
+         L"Uninstall and remove the startup entry",
+         [] { return remove_one_drive(); }},
+        {L"Remove Xbox components",
+         L"May affect Game Pass",
+         [] { return remove_xbox(); }},
         {L"Disable telemetry services",
          L"DiagTrack and push notifications",
          [] { return disable_telemetry_services(); }},
+        {L"Disable telemetry tasks",
+         L"Compatibility Appraiser and CEIP",
+         [] { return disable_telemetry_tasks(); }},
+        {L"Disable consumer features",
+         L"Cloud content and automatic app suggestions",
+         [] { return disable_consumer_features(); }},
         {L"Apply telemetry policy",
          L"Diagnostic data set to minimum",
          [] { return disable_telemetry_policy(); }},

@@ -7,6 +7,7 @@
 
 #include <windows.h>
 #include <shellapi.h>
+#include <tlhelp32.h>
 
 #include "core/paths.hpp"
 
@@ -139,6 +140,26 @@ std::wstring pending_reboot_summary() {
         }
     }
     return L"None";
+}
+
+bool process_running(std::wstring_view name) {
+    HANDLE snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+    if (snapshot == INVALID_HANDLE_VALUE) {
+        return false;
+    }
+    PROCESSENTRY32W entry{};
+    entry.dwSize = sizeof(entry);
+    bool found = false;
+    if (Process32FirstW(snapshot, &entry) == TRUE) {
+        do {
+            if (text::lower(entry.szExeFile) == text::lower(std::wstring(name))) {
+                found = true;
+                break;
+            }
+        } while (Process32NextW(snapshot, &entry) == TRUE);
+    }
+    CloseHandle(snapshot);
+    return found;
 }
 
 std::vector<std::wstring> disk_summary() {

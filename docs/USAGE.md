@@ -37,7 +37,12 @@ Each item is independent and selected explicitly.
 | Item | Effect |
 | --- | --- |
 | Remove bundled applications | Removes a fixed list of consumer Appx packages for all users and from the provisioned image |
+| Remove additional consumer apps | Removes 3D Viewer, Print 3D, Wallet, Copilot, Todos, Outlook for Windows and similar packages |
+| Remove OneDrive | Stops OneDrive, runs its uninstaller and removes the startup entry |
+| Remove Xbox components | Removes the Xbox app and overlay packages; may affect Game Pass |
 | Disable telemetry services | Stops and disables DiagTrack and dmwappushservice |
+| Disable telemetry tasks | Disables the compatibility appraiser, CEIP and feedback scheduled tasks |
+| Disable consumer features | Disables cloud content and automatic application suggestions |
 | Apply telemetry policy | Sets diagnostic data to the minimum available level and disables settings downloads and feedback prompts |
 | Disable ads and suggestions | Turns off the advertising identifier, Start menu suggestions, silent app installation and OEM promotions |
 | Disable Copilot | Sets the Windows Copilot policy for the current user and the machine |
@@ -84,6 +89,31 @@ The Network module manages the optional Zapret package.
 - Remove services stops and deletes the known service entries.
 
 The package is not bundled. Review the upstream documentation and your local regulations before enabling it.
+
+## Unwanted software guard
+
+The guard targets known unwanted software, with 360 Total Security as the default target.
+
+- Status detects matching processes, services, startup values and uninstall entries.
+- Remove unwanted software stops the processes, deletes the services, removes startup values and startup
+  folder shortcuts. Installed files are left in place.
+- Block executables writes Image File Execution Options entries for the known product and installer image
+  names, so Windows starts a no-op command instead of the blocked program.
+- Unblock executables removes those entries.
+- Enable Defender PUA protection turns on potentially unwanted application blocking.
+- Enable SmartScreen sets the SmartScreen policy to block.
+- Installed applications opens the classic uninstall list for manual removal.
+
+Blocking is system-wide and reversible. Use Unblock executables if a legitimate program is affected.
+
+## Browsers
+
+The Software menu contains a Browsers screen:
+
+- Install Firefox and Install Chrome use winget with silent flags.
+- Download Firefox installer and Download Chrome installer fetch the official installers to the user
+  Downloads folder and start the installer.
+- Open Downloads opens the folder.
 
 ## System tools
 

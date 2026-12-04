@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.0
+
+- Expanded debloat: additional consumer applications, OneDrive removal, Xbox components, telemetry
+  scheduled tasks and consumer features.
+- New unwanted software guard: detection, removal, executable blocking through Image File Execution
+  Options, Defender PUA protection and SmartScreen.
+- New browser screen: winget installation and official installer downloads for Firefox and Chrome.
+- Version bumped to 1.2.0.
+
 ## 1.1.0
 
 - Elevation is detected through the token elevation state instead of group membership.
