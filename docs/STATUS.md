@@ -9,7 +9,7 @@ Baseline is under active development. The table below describes the current matu
 | Debloat | Stable | Appx removal depends on the Windows edition and package presence. |
 | Deep cleanup | Experimental | Service and optional feature availability depends on the Windows edition. |
 | Performance | Stable | GPU scheduling requires a reboot. |
-| Software catalog | Experimental | winget and direct vendor links can change. Some packages open a vendor page. |
+| Software catalog | Experimental | winget, mirror and vendor links can change. Some packages open a vendor page. Programming language installers depend on vendor indexes. |
 | Browser installers | Stable | Official Mozilla and Google URLs, with a PowerShell fallback. |
 | Unwanted software guard | Experimental | Image File Execution Options and the logon task may be flagged by security software. |
 | Network (Zapret) | Experimental | Depends on the upstream release layout and WinDivert driver. |

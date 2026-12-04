@@ -13,9 +13,9 @@ available.
 - Disclaimer and consent screens: left/right or up/down selects, Enter confirms, Escape declines, `Y` and `N` are shortcuts.
 - Main menu: arrow keys move, Enter selects. A highlighted letter also selects immediately. `X` or Escape exits.
 - Lists: press a number to run that entry immediately, or use arrow keys and Enter.
-- Multi-select lists: press a number to toggle that entry, Space to toggle the cursor entry, `A` to toggle
-  all, Enter to apply, Escape to cancel. The screen shows the selected count. Enter with nothing selected
-  keeps the list open.
+- Multi-select lists: arrow keys move, Enter toggles the current item, Space also toggles, numbers toggle
+  the matching item, `A` toggles all. Move to the Continue row and press Enter to apply. Escape cancels.
+  The screen shows the selected count; Continue with nothing selected keeps the list open.
 - Confirmations: `Y` or Enter accepts the default, `N` declines.
 - Batch screens offer to create a restore point before applying the selected actions.
 - Dangerous actions use a three-step confirmation: a yes/no prompt, typing `CONFIRM`, and a final yes/no
@@ -124,7 +124,8 @@ maintenance components, not consumer bloat.
 
 ## Software
 
-The catalog contains desktop applications, utilities and browsers. Each entry follows the same order:
+The catalog contains desktop applications, utilities, browsers, TgWsProxy and programming languages. Each
+entry follows the same order:
 
 1. winget install with silent, non-interactive flags.
 2. If winget is missing or fails, the Baseline installer mirror release asset.
@@ -136,6 +137,19 @@ Downloads folder. Archive packages are extracted first. MSI packages are started
 
 Windows Memory Diagnostic schedules the built-in memory test and offers a restart. The installed application
 list opens the classic Programs and Features dialog. Update all packages runs `winget upgrade --all`.
+
+Programming languages:
+
+- Python 3.13
+- Node.js LTS
+- Java JDK 21
+- Go
+- Rust
+- .NET SDK 8
+- PHP 8.4
+- Ruby
+
+Each language entry tries winget first, then the mirror, then the official download source.
 
 ## Network
 

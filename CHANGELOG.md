@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.11.0
+
+- Multi-select lists support arrow keys and Enter only: Enter toggles the current item, the Continue row
+  applies the selection, Space and numbers remain available.
+- Software catalog adds a Programming languages screen: Python, Node.js LTS, Java JDK 21, Go, Rust,
+  .NET SDK 8, PHP and Ruby.
+- Added TgWsProxy as a direct download entry.
+- Catalog entries without a winget identifier skip winget and use the download chain.
+
 ## 1.10.1
 
 - Multi-select lists refuse to apply an empty selection and show the selected count.

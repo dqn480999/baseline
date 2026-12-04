@@ -64,6 +64,30 @@ const std::vector<Package> catalog = {
     {L"REALiX.HWiNFO", L"HWiNFO", L"Hardware monitoring", L"", L"", L"", L"", L"https://www.hwinfo.com/download/"},
     {L"CrystalDewWorld.CrystalDiskInfo", L"CrystalDiskInfo", L"Drive health",
      L"https://sourceforge.net/projects/crystaldiskinfo/files/latest/download", L"CrystalDiskInfo.zip", L"", L"", L""},
+    {L"", L"TgWsProxy", L"Telegram WebSocket proxy",
+     L"https://sourceforge.net/projects/tg-ws-proxy.mirror/files/v1.12.0/TgWsProxy_windows_7_64bit.exe/download",
+     L"TgWsProxy.exe", L"", L"", L""},
+};
+
+const std::vector<Package> languages = {
+    {L"Python.Python.3.13", L"Python 3.13", L"Programming language",
+     L"index:https://www.python.org/downloads/windows/", L"PythonSetup.exe", L"", L"-amd64.exe", L""},
+    {L"OpenJS.NodeJS.LTS", L"Node.js LTS", L"JavaScript runtime",
+     L"index:https://nodejs.org/dist/latest/", L"NodeSetup.msi", L"", L"x64.msi", L""},
+    {L"EclipseAdoptium.Temurin.21.JDK", L"Java JDK 21", L"Java development kit",
+     L"https://api.adoptium.net/v3/installer/latest/21/ga/windows/x64/jdk/hotspot/normal/eclipse?project=jdk",
+     L"TemurinJDK21.msi", L"", L"", L""},
+    {L"GoLang.Go", L"Go", L"Programming language",
+     L"index:https://go.dev/dl/", L"GoSetup.msi", L"", L"windows-amd64.msi", L""},
+    {L"Rustlang.Rustup", L"Rust", L"Programming language",
+     L"https://static.rust-lang.org/rustup/dist/x86_64-pc-windows-msvc/rustup-init.exe", L"rustup-init.exe",
+     L"", L"", L""},
+    {L"Microsoft.DotNet.SDK.8", L".NET SDK 8", L"Programming platform",
+     L"", L"", L"", L"", L"https://dotnet.microsoft.com/download/dotnet/8.0"},
+    {L"PHP.PHP.8.4", L"PHP 8.4", L"Programming language",
+     L"index:https://windows.php.net/downloads/releases/", L"PHP.zip", L"", L"nts-Win32-vs17-x64.zip", L""},
+    {L"RubyInstallerTeam.RubyWithDevKit.3.3", L"Ruby 3.3", L"Programming language",
+     L"", L"RubySetup.exe", L"oneclick/rubyinstaller2", L"rubyinstaller-devkit-", L""},
 };
 
 std::wstring winget_command() {
@@ -168,7 +192,7 @@ Outcome launch_installer(const std::filesystem::path& file) {
 }
 
 Outcome install_one(Console& console, const Package& package) {
-    if (winget_available()) {
+    if (package.id[0] != L'\0' && winget_available()) {
         ui::note(console, L"Checking winget...");
         std::wstring arguments = L"install --id ";
         arguments += package.id;
@@ -184,6 +208,8 @@ Outcome install_one(Console& console, const Package& package) {
         }
         ui::warning(console, L"winget failed, trying the official download");
         show_tail(console, result);
+    } else if (package.id[0] == L'\0') {
+        ui::note(console, L"No winget package, using the official download");
     } else {
         ui::warning(console, L"winget is not available, using the official download");
     }
@@ -226,10 +252,10 @@ Outcome install_one(Console& console, const Package& package) {
     return launch_installer(download.file);
 }
 
-void install_packages(Console& console) {
+void install_packages(Console& console, const std::vector<Package>& packages, std::wstring_view title) {
     std::vector<ui::MenuEntry> entries;
-    entries.reserve(catalog.size());
-    for (const auto& package : catalog) {
+    entries.reserve(packages.size());
+    for (const auto& package : packages) {
         entries.push_back({package.label, package.hint, true});
     }
     const std::vector<bool> selected = ui::multi_select(console, L"SOFTWARE", entries,
@@ -240,15 +266,15 @@ void install_packages(Console& console) {
 
     console.clear();
     ui::banner(console);
-    ui::heading(console, L"SOFTWARE INSTALLATION");
+    ui::heading(console, title);
     int installed = 0;
     int total = 0;
-    for (std::size_t index = 0; index < catalog.size(); ++index) {
+    for (std::size_t index = 0; index < packages.size(); ++index) {
         if (!selected[index]) {
             continue;
         }
         ++total;
-        const Package& package = catalog[index];
+        const Package& package = packages[index];
         console.set(Color::normal);
         console.line(L"  Installing: " + std::wstring(package.label));
         console.reset();
@@ -408,7 +434,8 @@ void memory_diagnostic(Console& console) {
 void software(Console& console) {
     while (true) {
         const std::vector<ui::MenuEntry> entries = {
-            {L"Install software", L"winget package catalog", true},
+            {L"Install applications", L"Desktop applications and utilities", true},
+            {L"Programming languages", L"Python, Node.js, Java, Go, Rust, .NET, PHP, Ruby", true},
             {L"Browsers", L"Firefox and Chrome", true},
             {L"Update all packages", L"winget upgrade for every package", true},
             {L"Windows Memory Diagnostic", L"Schedule a RAM test", true},
@@ -421,21 +448,24 @@ void software(Console& console) {
         }
         switch (choice) {
             case 0:
-                install_packages(console);
+                install_packages(console, catalog, L"SOFTWARE INSTALLATION");
                 break;
             case 1:
-                browsers(console);
+                install_packages(console, languages, L"PROGRAMMING LANGUAGES");
                 break;
             case 2:
-                update_all(console);
+                browsers(console);
                 break;
             case 3:
-                memory_diagnostic(console);
+                update_all(console);
                 break;
             case 4:
-                run(L"control appwiz.cpl", false);
+                memory_diagnostic(console);
                 break;
             case 5:
+                run(L"control appwiz.cpl", false);
+                break;
+            case 6:
                 console.clear();
                 ui::banner(console);
                 ui::heading(console, L"WINGET STATUS");

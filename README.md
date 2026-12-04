@@ -42,7 +42,7 @@ The full maturity list is in `docs/STATUS.md`.
   Delivery Optimization peer uploads and Edge extras.
 - Performance and gaming: power plan, Game Mode, GPU scheduling, Game DVR, startup delay, scheduling
   priority, transparency, hibernation, fast startup and mouse acceleration.
-- Software: winget catalog with a mirrored installer repository and official vendor fallbacks, browser installation,
+- Software: winget catalog with a mirrored installer repository and official vendor fallbacks, a programming language catalog (Python, Node.js, Java, Go, Rust, .NET, PHP, Ruby), browser installation,
   Windows Memory Diagnostic and the installed application list.
 - Unwanted software guard: detection and removal, Image File Execution Options blocking, Defender PUA
   protection, SmartScreen and an optional logon guard task.

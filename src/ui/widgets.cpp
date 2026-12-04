@@ -11,7 +11,7 @@ namespace baseline::ui {
 
 namespace {
 
-constexpr const wchar_t* version = L"1.10.1";
+constexpr const wchar_t* version = L"1.11.0";
 
 void rule(Console& console) {
     console.set(Color::muted);
@@ -186,6 +186,7 @@ std::vector<bool> multi_select(Console& console, std::wstring_view title, const 
     }
     std::vector<bool> state = selected;
     state.resize(entries.size(), false);
+    const int rows = static_cast<int>(entries.size()) + 1;
     int cursor = 0;
     console.hide_cursor();
     while (true) {
@@ -210,8 +211,14 @@ std::vector<bool> multi_select(Console& console, std::wstring_view title, const 
             console.line();
         }
         const int selected_count = static_cast<int>(std::count(state.begin(), state.end(), true));
-        footer(console, L"Selected: " + std::to_wstring(selected_count) +
-                            L"   1-9 toggle   Space toggle   A all   Enter apply   Esc cancel");
+        console.line();
+        const bool continue_active = cursor == static_cast<int>(entries.size());
+        console.set(continue_active ? Color::accent : Color::success);
+        console.write(continue_active ? L"   ▸ " : L"     ");
+        console.write(L"[ Continue with " + std::to_wstring(selected_count) + L" selected ]");
+        console.reset();
+        console.line();
+        footer(console, L"↑/↓ move   Enter toggle or apply   Space toggle   A all   Esc cancel");
         const int key = read_key();
         if (key >= '1' && key <= '9') {
             const int target = key - '1';
@@ -220,18 +227,27 @@ std::vector<bool> multi_select(Console& console, std::wstring_view title, const 
                 cursor = target;
             }
         } else if (key == 1072 || key == 'k' || key == 'K') {
-            cursor = (cursor - 1 + static_cast<int>(entries.size())) % static_cast<int>(entries.size());
+            cursor = (cursor - 1 + rows) % rows;
         } else if (key == 1080 || key == 'j' || key == 'J') {
-            cursor = (cursor + 1) % static_cast<int>(entries.size());
+            cursor = (cursor + 1) % rows;
         } else if (key == 32) {
-            state[cursor] = !state[cursor];
+            if (cursor < static_cast<int>(entries.size())) {
+                state[cursor] = !state[cursor];
+            } else if (selected_count > 0) {
+                console.show_cursor();
+                return state;
+            }
         } else if (key == 'a' || key == 'A') {
             const bool target = !std::all_of(state.begin(), state.end(), [](bool value) { return value; });
             std::fill(state.begin(), state.end(), target);
         } else if (key == 13) {
-            if (std::none_of(state.begin(), state.end(), [](bool value) { return value; })) {
+            if (cursor < static_cast<int>(entries.size())) {
+                state[cursor] = !state[cursor];
+                continue;
+            }
+            if (selected_count == 0) {
                 console.line();
-                warning(console, L"Nothing is selected. Use Space or a number to select an item.");
+                warning(console, L"Nothing is selected. Use Enter or Space on an item first.");
                 pause(console);
                 continue;
             }
