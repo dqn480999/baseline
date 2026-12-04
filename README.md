@@ -42,7 +42,7 @@ The full maturity list is in `docs/STATUS.md`.
   Delivery Optimization peer uploads and Edge extras.
 - Performance and gaming: power plan, Game Mode, GPU scheduling, Game DVR, startup delay, scheduling
   priority, transparency, hibernation, fast startup and mouse acceleration.
-- Software: winget catalog with official direct download fallbacks through built-in Windows components, browser installation,
+- Software: winget catalog with a mirrored installer repository and official vendor fallbacks, browser installation,
   Windows Memory Diagnostic and the installed application list.
 - Unwanted software guard: detection and removal, Image File Execution Options blocking, Defender PUA
   protection, SmartScreen and an optional logon guard task.
@@ -132,6 +132,12 @@ dist             release binary
 - `docs/SECURITY.md`
 - `docs/STATUS.md`
 - `docs/DISCLAIMER.md`
+
+## Installer mirror
+
+Catalog installers are mirrored at `https://github.com/dqn480999/baseline-installers` as release assets.
+The program tries winget first, then the mirror, then the original vendor source. The mirror contains official
+unmodified installers and a SHA-256 manifest. Files remain under their vendor licenses.
 
 ## Third-party components
 

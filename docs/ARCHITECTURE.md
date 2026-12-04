@@ -88,11 +88,12 @@ actions, runs them sequentially, prints a result line per action and returns a s
 ## Download flow
 
 1. `software` tries winget with the package identifier.
-2. On failure or when winget is missing, it selects an official URL, a GitHub Releases asset or a vendor
-   index page.
+2. On failure or when winget is missing, it downloads the matching asset from the Baseline installer mirror.
+3. If the mirror is unavailable, it selects an official URL, a GitHub Releases asset or a vendor index page.
 3. `core/download` writes the file to the user Downloads folder and validates its size.
 4. Installers are started directly, MSI packages through `msiexec`, archives after extraction.
 5. Failures preserve the process output tail for display and logging.
+6. The mirror base is `https://github.com/dqn480999/baseline-installers/releases/latest/download/`.
 
 ## Self test
 

@@ -126,8 +126,9 @@ maintenance components, not consumer bloat.
 The catalog contains desktop applications, utilities and browsers. Each entry follows the same order:
 
 1. winget install with silent, non-interactive flags.
-2. If winget is missing or fails, an official direct installer or a GitHub Releases asset.
-3. If no direct source exists, the vendor download page is opened.
+2. If winget is missing or fails, the Baseline installer mirror release asset.
+3. If the mirror is unavailable, an official direct installer or a GitHub Releases asset.
+4. If no direct source exists, the vendor download page is opened.
 
 Direct downloads use `curl.exe` with a PowerShell fallback, are validated by size and are started from the
 Downloads folder. Archive packages are extracted first. MSI packages are started through `msiexec`.

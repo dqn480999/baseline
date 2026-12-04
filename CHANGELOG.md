@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.10.0
+
+- Added a separate installer mirror repository: `dqn480999/baseline-installers`.
+- Catalog downloads try winget first, then the mirror release asset, then the vendor source.
+- Mirror files are verified by size and started with the same built-in Windows download chain.
+- The mirror release contains official unmodified installers and a SHA-256 manifest.
+
 ## 1.9.4
 
 - Steam uses the Fastly CDN installer URL.

@@ -26,6 +26,9 @@ struct Package {
     const wchar_t* page;
 };
 
+const wchar_t* const mirror_base =
+    L"https://github.com/dqn480999/baseline-installers/releases/latest/download/";
+
 const std::vector<Package> catalog = {
     {L"Valve.Steam", L"Steam", L"Game platform",
      L"https://cdn.fastly.steamstatic.com/client/installer/SteamSetup.exe", L"SteamSetup.exe", L"", L"", L""},
@@ -174,6 +177,15 @@ Outcome install_one(Console& console, const Package& package) {
         ui::warning(console, L"winget is not available, using the official download");
     }
 
+    if (package.filename[0] != L'\0') {
+        const DownloadResult mirror = download_file(std::wstring(mirror_base) + package.filename, package.filename);
+        if (mirror.ok) {
+            ui::success(console, L"Downloaded from the mirror: " + mirror.file.wstring());
+            return launch_installer(mirror.file);
+        }
+        ui::warning(console, L"Mirror is unavailable, trying the vendor source");
+    }
+
     DownloadResult download;
     const std::wstring url = package.url;
     if (url.rfind(L"index:", 0) == 0) {
@@ -297,7 +309,11 @@ void download_browser(Console& console, const wchar_t* url, const wchar_t* filen
     ui::banner(console);
     ui::heading(console, L"BROWSER DOWNLOAD");
     console.line(L"  Downloading: " + std::wstring(label));
-    const DownloadResult result = download_file(url, filename);
+    DownloadResult result = download_file(std::wstring(mirror_base) + filename, filename);
+    if (!result.ok) {
+        ui::warning(console, L"Mirror is unavailable, using the vendor URL");
+        result = download_file(url, filename);
+    }
     if (result.ok) {
         ui::success(console, result.message);
         const std::wstring command = L"cmd.exe /c start \"\" \"" + result.file.wstring() + L"\"";

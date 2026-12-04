@@ -96,7 +96,9 @@ The script resolves GitHub Releases, official URLs and vendor index pages, downl
 and writes `manifest.csv` with the URL, byte size and SHA-256 hash. The directory is intentionally outside
 the repository. Use `--force` to redownload existing files.
 
-The complete set is about 1.6 GB. Installers remain under their own licenses and are not committed.
+The complete set is about 1.6 GB. Installers remain under their own licenses and are not committed. The
+public mirror is `https://github.com/dqn480999/baseline-installers`; the program downloads from its latest
+release.
 
 ## Packaging
 
