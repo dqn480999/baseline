@@ -45,7 +45,6 @@ Console::Console() {
     }
     if (input_ != INVALID_HANDLE_VALUE) {
         GetConsoleMode(input_, &original_input_mode_);
-        SetConsoleMode(input_, ENABLE_EXTENDED_FLAGS | ENABLE_WINDOW_INPUT);
     }
 }
 
@@ -119,13 +118,26 @@ void Console::title(std::wstring_view value) const {
 int read_key() {
     DWORD mode = 0;
     if (!GetConsoleMode(GetStdHandle(STD_INPUT_HANDLE), &mode)) {
-        const int character = std::getchar();
+        static bool skip_line_feed = false;
+        int character = std::getchar();
         if (character == EOF) {
             return 27;
         }
-        if (character == '\r' || character == '\n') {
+        if (character == '\r') {
+            skip_line_feed = true;
             return 13;
         }
+        if (character == '\n') {
+            if (!skip_line_feed) {
+                return 13;
+            }
+            skip_line_feed = false;
+            character = std::getchar();
+            if (character == EOF) {
+                return 27;
+            }
+        }
+        skip_line_feed = false;
         return character;
     }
     const int first = _getch();

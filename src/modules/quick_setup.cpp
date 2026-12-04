@@ -66,11 +66,16 @@ Checkpoint-Computer -Description 'Baseline Quick Setup' -RestorePointType 'MODIF
     });
 
     step(console, L"Disabling telemetry", [] {
-        service::stop(L"DiagTrack");
-        service::set_start_type(L"DiagTrack", SERVICE_DISABLED);
-        service::stop(L"dmwappushservice");
-        service::set_start_type(L"dmwappushservice", SERVICE_DISABLED);
-        return Outcome::success(L"services disabled");
+        const wchar_t* names[] = {L"DiagTrack", L"dmwappushservice"};
+        bool ok = true;
+        for (const wchar_t* name : names) {
+            if (!service::exists(name)) {
+                continue;
+            }
+            service::stop(name);
+            ok = service::set_start_type(name, SERVICE_DISABLED).ok && ok;
+        }
+        return ok ? Outcome::success(L"services disabled") : Outcome::failure(L"not applied");
     });
 
     step(console, L"Applying privacy policy", [] {

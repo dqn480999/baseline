@@ -75,7 +75,7 @@ void Application::main_loop() {
             if (key == 'q' || key == 'Q' || key == 27) {
                 return;
             }
-            if (key >= '0' && key <= '9') {
+            if (key >= '0' && key <= '9' && input.size() < 2) {
                 input.push_back(static_cast<wchar_t>(key));
                 console_.write(std::wstring(1, static_cast<wchar_t>(key)));
             } else if (key == 8 && !input.empty()) {
@@ -86,7 +86,11 @@ void Application::main_loop() {
         if (input.empty()) {
             continue;
         }
-        const int choice = std::stoi(input) - 1;
+        int number = 0;
+        for (const wchar_t digit : input) {
+            number = number * 10 + static_cast<int>(digit - L'0');
+        }
+        const int choice = number - 1;
         if (choice < 0 || choice >= static_cast<int>(entries.size())) {
             continue;
         }

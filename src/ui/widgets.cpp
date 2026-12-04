@@ -117,9 +117,9 @@ int menu(Console& console, std::wstring_view title, const std::vector<MenuEntry>
         }
         footer(console, L"↑/↓ move   Enter select   Esc back");
         const int key = read_key();
-        if (key == 1072) {
+        if (key == 1072 || key == 'k' || key == 'K') {
             selected = (selected - 1 + static_cast<int>(entries.size())) % static_cast<int>(entries.size());
-        } else if (key == 1080) {
+        } else if (key == 1080 || key == 'j' || key == 'J') {
             selected = (selected + 1) % static_cast<int>(entries.size());
         } else if (key == 13) {
             if (entries[selected].enabled) {
@@ -157,9 +157,9 @@ std::vector<bool> multi_select(Console& console, std::wstring_view title, const 
         }
         footer(console, L"↑/↓ move   Space toggle   A all   Enter apply   Esc cancel");
         const int key = read_key();
-        if (key == 1072) {
+        if (key == 1072 || key == 'k' || key == 'K') {
             cursor = (cursor - 1 + static_cast<int>(entries.size())) % static_cast<int>(entries.size());
-        } else if (key == 1080) {
+        } else if (key == 1080 || key == 'j' || key == 'J') {
             cursor = (cursor + 1) % static_cast<int>(entries.size());
         } else if (key == 32) {
             state[cursor] = !state[cursor];

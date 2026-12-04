@@ -86,13 +86,20 @@ foreach ($package in $provisioned) {
 Outcome disable_telemetry_services() {
     const wchar_t* names[] = {L"DiagTrack", L"dmwappushservice"};
     bool ok = true;
+    int changed = 0;
     for (const wchar_t* name : names) {
-        const Outcome stop = service::stop(name);
-        const Outcome disable = service::set_start_type(name, SERVICE_DISABLED);
-        ok = (stop.ok || !service::exists(name)) && disable.ok && ok;
+        if (!service::exists(name)) {
+            continue;
+        }
+        service::stop(name);
+        ok = service::set_start_type(name, SERVICE_DISABLED).ok && ok;
+        ++changed;
     }
     if (!ok) {
         return Outcome::failure(L"Some telemetry services could not be disabled");
+    }
+    if (changed == 0) {
+        return Outcome::success(L"Telemetry services are not present");
     }
     return Outcome::success(L"Telemetry services disabled");
 }
