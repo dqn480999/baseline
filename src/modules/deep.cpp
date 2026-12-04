@@ -262,6 +262,77 @@ Remove-Item -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name 'O
     return Outcome::success(L"OneDrive removed");
 }
 
+
+Outcome disable_clipboard_sync() {
+    return registry_batch(
+        {
+            [] {
+                return registry::set_dword(HKEY_CURRENT_USER, L"Software\\Microsoft\\Clipboard",
+                                           L"EnableClipboardHistory", 0);
+            },
+            [] {
+                return registry::set_dword(HKEY_CURRENT_USER, L"Software\\Microsoft\\Clipboard",
+                                           L"CloudClipboardAutomaticUpload", 0);
+            },
+            [] {
+                return registry::set_dword(HKEY_LOCAL_MACHINE,
+                                           L"SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+                                           L"AllowClipboardHistory", 0);
+            },
+        },
+        L"Clipboard history and cloud sync disabled");
+}
+
+Outcome disable_recent_items() {
+    return registry_batch(
+        {
+            [] {
+                return registry::set_dword(HKEY_CURRENT_USER,
+                                           L"Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+                                           L"Start_TrackDocs", 0);
+            },
+            [] {
+                return registry::set_dword(HKEY_CURRENT_USER,
+                                           L"Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+                                           L"Start_TrackProgs", 0);
+            },
+            [] {
+                return registry::set_dword(HKEY_CURRENT_USER,
+                                           L"Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+                                           L"ShowSyncProviderNotifications", 0);
+            },
+        },
+        L"Recent files and jump list tracking disabled");
+}
+
+Outcome disable_speech_inking() {
+    return registry_batch(
+        {
+            [] {
+                return registry::set_dword(HKEY_CURRENT_USER,
+                                           L"Software\\Microsoft\\Speech_OneCore\\Settings\\OnlineSpeechPrivacy",
+                                           L"HasAccepted", 0);
+            },
+            [] {
+                return registry::set_dword(HKEY_CURRENT_USER, L"Software\\Microsoft\\InputPersonalization",
+                                           L"RestrictImplicitTextCollection", 1);
+            },
+            [] {
+                return registry::set_dword(HKEY_CURRENT_USER, L"Software\\Microsoft\\InputPersonalization",
+                                           L"RestrictImplicitInkCollection", 1);
+            },
+            [] {
+                return registry::set_dword(HKEY_CURRENT_USER,
+                                           L"Software\\Microsoft\\InputPersonalization\\TrainedDataStore",
+                                           L"HarvestContacts", 0);
+            },
+            [] {
+                return registry::set_dword(HKEY_CURRENT_USER, L"Software\\Microsoft\\Input\\TIPC", L"Enabled", 0);
+            },
+        },
+        L"Online speech and inking personalization disabled");
+}
+
 Outcome disable_edge_extras() {
     const std::wstring key = L"Software\\Policies\\Microsoft\\Edge";
     return registry_batch(
@@ -331,6 +402,15 @@ void deep_cleanup(Console& console) {
         {L"Disable Edge extras",
          L"Sidebar, shopping, recommendations",
          [] { return disable_edge_extras(); }},
+        {L"Disable clipboard sync",
+         L"Clipboard history and cloud upload",
+         [] { return disable_clipboard_sync(); }},
+        {L"Disable recent items",
+         L"Recent files and jump list tracking",
+         [] { return disable_recent_items(); }},
+        {L"Disable speech and inking personalization",
+         L"Online speech and typing data collection",
+         [] { return disable_speech_inking(); }},
     };
 
     while (true) {

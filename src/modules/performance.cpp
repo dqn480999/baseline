@@ -82,10 +82,23 @@ Outcome disable_transparency() {
 
 Outcome disable_hibernation() {
     const ProcessResult result = run(L"powercfg /hibernate off", true);
-    if (!result.ok()) {
+    const bool fast_startup = registry::set_dword(HKEY_LOCAL_MACHINE,
+                                                   L"SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power",
+                                                   L"HiberbootEnabled", 0);
+    if (!result.ok() || !fast_startup) {
         return Outcome::failure(L"Cannot disable hibernation");
     }
-    return Outcome::success(L"Hibernation disabled, disk space reclaimed");
+    return Outcome::success(L"Hibernation and fast startup disabled");
+}
+
+Outcome disable_mouse_acceleration() {
+    const bool speed = registry::set_string(HKEY_CURRENT_USER, L"Control Panel\\Mouse", L"MouseSpeed", L"0");
+    const bool first = registry::set_string(HKEY_CURRENT_USER, L"Control Panel\\Mouse", L"MouseThreshold1", L"0");
+    const bool second = registry::set_string(HKEY_CURRENT_USER, L"Control Panel\\Mouse", L"MouseThreshold2", L"0");
+    if (!speed || !first || !second) {
+        return Outcome::failure(L"Cannot disable mouse acceleration");
+    }
+    return Outcome::success(L"Mouse acceleration disabled");
 }
 
 }
@@ -113,9 +126,12 @@ void performance(Console& console) {
         {L"Disable transparency effects",
          L"Lower desktop compositor load",
          [] { return disable_transparency(); }},
-        {L"Disable hibernation",
+        {L"Disable hibernation and fast startup",
          L"Removes hiberfil.sys and frees disk space",
          [] { return disable_hibernation(); }},
+        {L"Disable mouse acceleration",
+         L"Raw pointer input for games",
+         [] { return disable_mouse_acceleration(); }},
     };
     run_toggles(console, L"PERFORMANCE AND GAMING",
                 L"Select the changes to apply. A reboot is required for some of them.", toggles);

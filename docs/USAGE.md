@@ -87,6 +87,9 @@ Privacy and content:
 - Disable setting synchronization and cloud content.
 - Remove OneDrive.
 - Disable Edge sidebar, shopping and recommendations.
+- Disable clipboard history and cloud clipboard upload.
+- Disable recent files and jump list tracking.
+- Disable online speech recognition and inking personalization.
 
 Windows Defender, the firewall and Windows Update are intentionally not disabled. They are security and
 maintenance components, not consumer bloat.
@@ -102,7 +105,8 @@ maintenance components, not consumer bloat.
 | Remove startup delay | Sets `StartupDelayInMSec` to 0 |
 | Foreground scheduling preference | Sets `Win32PrioritySeparation` to 26 |
 | Disable transparency effects | Turns off desktop transparency |
-| Disable hibernation | Runs `powercfg /hibernate off` and removes `hiberfil.sys` |
+| Disable hibernation and fast startup | Runs `powercfg /hibernate off`, removes `hiberfil.sys` and disables fast startup |
+| Disable mouse acceleration | Sets the pointer to raw input for games |
 
 ## Software
 

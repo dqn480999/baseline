@@ -9,6 +9,9 @@
 - Network screen can restart the installed Zapret service.
 - NSIS installer script and release packaging script.
 - GitHub Actions workflow for cross-compilation, self test and artifact upload.
+- Deep cleanup additions: clipboard history and cloud sync, recent items, online speech and inking
+  personalization.
+- Performance additions: fast startup disabled with hibernation, mouse acceleration control.
 - Version bumped to 1.5.0.
 
 ## 1.4.0
