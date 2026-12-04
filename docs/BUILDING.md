@@ -83,7 +83,8 @@ Download diagnostics:
 wine dist/baseline.exe --download-test https://www.example.com
 ```
 
-The command uses the same `curl.exe` and PowerShell fallback as the download screens.
+The command uses the same built-in Windows download chain as the download screens: `curl.exe` when
+available, then PowerShell WebClient, BITS, `certutil` and WinHTTP COM.
 
 ## Packaging
 
@@ -119,6 +120,6 @@ Runtime API sets.
   `CMAKE_RC_FLAGS` contains the resources include path.
 - Elevation loop under Wine: Wine does not enforce the manifest; the runtime check may request elevation.
   Use the smoke test command above, which passes the disclaimer and consent screens.
-- Downloads under Wine: Wine has no `curl.exe` and its PowerShell does not implement the download path.
-  Test downloads on Windows with `--download-test`.
+- Downloads under Wine: Wine lacks the Windows download stack. Test downloads on Windows with
+  `--download-test`.
 - Some modules are experimental; see `docs/STATUS.md` before reporting a failure.

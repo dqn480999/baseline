@@ -110,10 +110,25 @@ Outcome launch_installer(const std::filesystem::path& file) {
     const std::wstring extension = text::lower(file.extension().wstring());
     if (extension == L".zip") {
         const std::filesystem::path folder = paths::downloads_dir() / file.stem();
+        std::error_code extract_error;
+        std::filesystem::remove_all(folder, extract_error);
+        std::filesystem::create_directories(folder, extract_error);
         const std::wstring script = L"$ErrorActionPreference = 'Stop'; Expand-Archive -LiteralPath \"" +
                                     file.wstring() + L"\" -DestinationPath \"" + folder.wstring() +
                                     L"\" -Force";
-        if (!run_powershell(script).ok()) {
+        bool extracted = run_powershell(script).ok() && std::filesystem::exists(folder, extract_error);
+        if (!extracted && command_exists(L"tar")) {
+            const std::wstring tar = L"tar.exe -xf \"" + file.wstring() + L"\" -C \"" + folder.wstring() + L"\"";
+            extracted = run(tar, true).ok() && std::filesystem::exists(folder, extract_error);
+        }
+        if (!extracted) {
+            const std::wstring dotnet =
+                L"$ErrorActionPreference = 'Stop'; Add-Type -AssemblyName System.IO.Compression.FileSystem; "
+                L"[IO.Compression.ZipFile]::ExtractToDirectory(\"" +
+                file.wstring() + L"\", \"" + folder.wstring() + L"\")";
+            extracted = run_powershell(dotnet).ok() && std::filesystem::exists(folder, extract_error);
+        }
+        if (!extracted) {
             return Outcome::failure(L"Cannot extract the archive");
         }
         std::error_code error;

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.9.3
+
+- Downloads now use only components included with Windows: `curl.exe` when present, then PowerShell
+  `WebClient`, BITS, `certutil` and WinHTTP COM.
+- GitHub API and vendor index pages use the same built-in fallback chain.
+- Zip extraction falls back to `tar.exe` and the .NET ZipFile API when `Expand-Archive` is unavailable.
+- Download failures report the output of every attempted method.
+
 ## 1.9.2
 
 - Every catalog package has an official direct download or a GitHub Releases fallback when winget fails or

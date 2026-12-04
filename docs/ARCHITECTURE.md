@@ -44,8 +44,9 @@ read through `SoftwareLicensingProduct` and is informational only.
 
 `core/log` appends one line per action with a timestamp and severity. Logs are UTF-8.
 
-`core/download` downloads official installers through `curl.exe`, with a PowerShell fallback. It resolves
-GitHub Releases assets and vendor download index pages and validates the resulting file size.
+`core/download` downloads official installers using components included with Windows. The order is
+`curl.exe` when present, PowerShell WebClient, BITS, `certutil` and WinHTTP COM. It resolves GitHub Releases
+assets and vendor download index pages through the same chain and validates the resulting file size.
 
 `core/text` provides string conversion, formatting, line splitting and JSON escaping helpers.
 
@@ -120,7 +121,8 @@ service helpers return booleans and are aggregated by the calling module.
 
 - Win32 API and the Universal C Runtime.
 - PowerShell 5.1 for policy, restore and diagnostic operations, and as a download fallback.
-- `curl.exe` for downloads. It ships with Windows 10 1803 and newer.
+- Windows built-in download components: `curl.exe` when present, PowerShell WebClient, BITS, `certutil` and
+  WinHTTP COM.
 - winget is recommended for software installation but optional.
 - GitHub Releases and vendor download pages for direct fallbacks.
 - The optional Zapret archive, downloaded by explicit user action.

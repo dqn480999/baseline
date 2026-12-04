@@ -1,7 +1,5 @@
 #include "core/download.hpp"
 
-#include <algorithm>
-#include <cctype>
 #include <string>
 #include <vector>
 
@@ -26,55 +24,6 @@ bool valid_download(const std::filesystem::path& file) {
     const auto size = std::filesystem::file_size(file, error);
     return !error && size > 1024;
 }
-
-}
-
-DownloadResult download_file(const std::wstring& url, const std::wstring& filename) {
-    DownloadResult result;
-    paths::ensure();
-    std::error_code error;
-    std::filesystem::create_directories(paths::downloads_dir(), error);
-    result.file = paths::downloads_dir() / filename;
-    std::filesystem::remove(result.file, error);
-    std::string curl_output;
-
-    if (command_exists(L"curl")) {
-        const std::wstring command = L"curl.exe -L --fail --retry 3 --connect-timeout 20 --silent --show-error -o " +
-                                     quote(result.file.wstring()) + L" " + quote(url);
-        const ProcessResult curl = run(command, true);
-        curl_output = curl.output;
-        result.output = curl.output;
-        if (curl.ok() && valid_download(result.file)) {
-            result.ok = true;
-            result.message = L"Downloaded " + result.file.wstring();
-            log(Level::success, L"Downloaded " + url);
-            return result;
-        }
-        log(Level::warning, L"curl download failed, falling back to PowerShell");
-    }
-
-    std::wstring script = L"$ErrorActionPreference = 'Stop'\r\n";
-    script += L"[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12\r\n";
-    script += L"$ProgressPreference = 'SilentlyContinue'\r\n";
-    script += L"$out = " + quote(result.file.wstring()) + L"\r\n";
-    script += L"Invoke-WebRequest -Uri " + quote(url) +
-              L" -OutFile $out -UseBasicParsing -Headers @{ 'User-Agent' = 'Mozilla/5.0 Baseline' }\r\n";
-    const ProcessResult powershell = run_powershell(script);
-    result.output = curl_output + "\n" + powershell.output;
-    if (powershell.ok() && valid_download(result.file)) {
-        result.ok = true;
-        result.message = L"Downloaded " + result.file.wstring();
-        log(Level::success, L"Downloaded " + url);
-        return result;
-    }
-
-    result.message = L"Download failed: " + url;
-    log(Level::error, L"Download failed: " + url);
-    return result;
-}
-
-
-namespace {
 
 bool contains_ci(const std::wstring& haystack, const std::wstring& needle) {
     return text::lower(haystack).find(text::lower(needle)) != std::wstring::npos;
@@ -110,33 +59,97 @@ std::vector<std::wstring> github_urls(const std::string& json) {
     return urls;
 }
 
+std::string http_get_text(const std::wstring& url) {
+    if (command_exists(L"curl")) {
+        const ProcessResult curl =
+            run(L"curl.exe -s -L --max-time 30 -H \"User-Agent: Baseline\" " + quote(url), true);
+        if (!curl.output.empty()) {
+            return curl.output;
+        }
+    }
+
+    std::wstring script = L"$ErrorActionPreference = 'Stop'\r\n";
+    script += L"[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12\r\n";
+    script += L"$client = New-Object System.Net.WebClient\r\n";
+    script += L"$client.Headers.Add('User-Agent', 'Baseline')\r\n";
+    script += L"$client.DownloadString(" + quote(url) + L")\r\n";
+    return run_powershell(script).output;
+}
+
+bool attempt(DownloadResult& result, const ProcessResult& process, const wchar_t* method) {
+    if (process.ok() && valid_download(result.file)) {
+        result.ok = true;
+        result.message = L"Downloaded " + result.file.wstring();
+        log(Level::success, L"Downloaded via " + std::wstring(method) + L": " + result.file.wstring());
+        return true;
+    }
+    result.output += "\n[" + text::to_utf8(std::wstring(method)) + "]\n" + process.output;
+    return false;
+}
+
+}
+
+DownloadResult download_file(const std::wstring& url, const std::wstring& filename) {
+    DownloadResult result;
+    paths::ensure();
+    std::error_code error;
+    std::filesystem::create_directories(paths::downloads_dir(), error);
+    result.file = paths::downloads_dir() / filename;
+    std::filesystem::remove(result.file, error);
+
+    if (command_exists(L"curl")) {
+        const std::wstring command = L"curl.exe -L --fail --retry 3 --connect-timeout 20 --max-time 600 "
+                                     L"--silent --show-error -o " +
+                                     quote(result.file.wstring()) + L" " + quote(url);
+        if (attempt(result, run(command, true), L"curl")) {
+            return result;
+        }
+    }
+
+    std::wstring webclient = L"$ErrorActionPreference = 'Stop'\r\n";
+    webclient += L"[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12\r\n";
+    webclient += L"$client = New-Object System.Net.WebClient\r\n";
+    webclient += L"$client.Headers.Add('User-Agent', 'Mozilla/5.0 Baseline')\r\n";
+    webclient += L"$client.DownloadFile(" + quote(url) + L", " + quote(result.file.wstring()) + L")\r\n";
+    if (attempt(result, run_powershell(webclient), L"WebClient")) {
+        return result;
+    }
+
+    std::wstring bits = L"$ErrorActionPreference = 'Stop'\r\n";
+    bits += L"try { Import-Module BitsTransfer -ErrorAction Stop; ";
+    bits += L"Start-BitsTransfer -Source " + quote(url) + L" -Destination " + quote(result.file.wstring()) +
+            L" -TransferType Download -ErrorAction Stop } catch { exit 1 }\r\n";
+    if (attempt(result, run_powershell(bits), L"BITS")) {
+        return result;
+    }
+
+    const std::wstring certutil =
+        L"certutil.exe -urlcache -split -f " + quote(url) + L" " + quote(result.file.wstring());
+    if (attempt(result, run(certutil, true), L"certutil")) {
+        return result;
+    }
+
+    std::wstring winhttp = L"$ErrorActionPreference = 'Stop'\r\n";
+    winhttp += L"[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12\r\n";
+    winhttp += L"$http = New-Object -ComObject WinHttp.WinHttpRequest.5.1\r\n";
+    winhttp += L"$http.Open('GET', " + quote(url) + L", $false)\r\n";
+    winhttp += L"$http.Send()\r\n";
+    winhttp += L"if ($http.Status -lt 200 -or $http.Status -ge 300) { throw ('HTTP ' + $http.Status) }\r\n";
+    winhttp += L"[IO.File]::WriteAllBytes(" + quote(result.file.wstring()) + L", $http.ResponseBody)\r\n";
+    if (attempt(result, run_powershell(winhttp), L"WinHTTP")) {
+        return result;
+    }
+
+    result.message = L"Download failed: " + url;
+    log(Level::error, L"Download failed: " + url);
+    return result;
 }
 
 DownloadResult download_github_asset(const std::wstring& repository, const std::wstring& pattern,
                                      const std::wstring& filename) {
     DownloadResult result;
     const std::wstring api = L"https://api.github.com/repos/" + repository + L"/releases/latest";
-    std::string json;
-
-    if (command_exists(L"curl")) {
-        const ProcessResult curl = run(L"curl.exe -s -L -H \"User-Agent: Baseline\" " + quote(api), true);
-        json = curl.output;
-    }
-
-    if (json.empty()) {
-        std::wstring script = L"$ErrorActionPreference = 'Stop'\r\n";
-        script += L"[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12\r\n";
-        script += L"$release = Invoke-RestMethod -Uri " + quote(api) +
-                  L" -Headers @{ 'User-Agent' = 'Baseline' }\r\n";
-        script += L"$release.assets | ForEach-Object { $_.browser_download_url }\r\n";
-        const ProcessResult powershell = run_powershell(script);
-        const auto lines = text::lines(powershell.output);
-        std::string joined;
-        for (const auto& line : lines) {
-            joined += text::to_utf8(line) + "\n";
-        }
-        json = joined;
-    }
+    const std::string json = http_get_text(api);
 
     std::vector<std::wstring> urls;
     if (json.find("browser_download_url") != std::string::npos) {
@@ -174,12 +187,10 @@ DownloadResult download_github_asset(const std::wstring& repository, const std::
     return download_file(chosen, filename);
 }
 
-
 DownloadResult download_index_asset(const std::wstring& index_url, const std::wstring& pattern,
                                     const std::wstring& filename) {
     DownloadResult result;
-    const ProcessResult page = run(L"curl.exe -s -L --max-time 25 " + quote(index_url), true);
-    const std::string html = page.output;
+    const std::string html = http_get_text(index_url);
     const std::size_t scheme_end = index_url.find(L"://");
     const std::size_t host_end = scheme_end == std::wstring::npos
                                      ? std::wstring::npos

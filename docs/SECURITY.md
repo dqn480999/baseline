@@ -40,8 +40,9 @@ Baseline performs network access only on explicit user action:
 
 1. A Zapret download. The request goes to the GitHub API and the release asset URL returned by that API.
 2. A winget installation. winget performs its own network access.
-3. A direct software or browser download. `curl.exe` is used first and PowerShell is the fallback. Files are
-   written to the user Downloads folder; GitHub API and vendor index pages are queried to resolve the asset.
+3. A direct software or browser download. The downloader tries `curl.exe` when present, then PowerShell
+   WebClient, BITS, `certutil` and WinHTTP COM. Files are written to the user Downloads folder; GitHub API and
+   vendor index pages are queried to resolve the asset.
 4. Manual packages open the vendor download page in the default browser.
 
 There is no telemetry, analytics, update check or background synchronization.

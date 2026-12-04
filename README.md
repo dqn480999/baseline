@@ -42,7 +42,7 @@ The full maturity list is in `docs/STATUS.md`.
   Delivery Optimization peer uploads and Edge extras.
 - Performance and gaming: power plan, Game Mode, GPU scheduling, Game DVR, startup delay, scheduling
   priority, transparency, hibernation, fast startup and mouse acceleration.
-- Software: winget catalog with official direct download fallbacks for every entry, browser installation,
+- Software: winget catalog with official direct download fallbacks through built-in Windows components, browser installation,
   Windows Memory Diagnostic and the installed application list.
 - Unwanted software guard: detection and removal, Image File Execution Options blocking, Defender PUA
   protection, SmartScreen and an optional logon guard task.
@@ -74,7 +74,8 @@ The full maturity list is in `docs/STATUS.md`.
 - Administrator privileges.
 - PowerShell 5.1.
 - winget (App Installer) is recommended but not required; direct downloads cover the software catalog.
-- `curl.exe` is included with Windows 10 1803 and newer; PowerShell is the fallback.
+- Downloads use components included with Windows: `curl.exe` when present, then PowerShell WebClient,
+  BITS, `certutil` and WinHTTP COM. No external downloader is required.
 
 ## Build
 
