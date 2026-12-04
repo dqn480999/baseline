@@ -61,7 +61,8 @@ const std::vector<Package> catalog = {
      L"ShareX/ShareX", L"setup-x64.exe", L""},
     {L"qBittorrent.qBittorrent", L"qBittorrent", L"BitTorrent client",
      L"https://sourceforge.net/projects/qbittorrent/files/latest/download", L"qBittorrentSetup.exe", L"", L"", L""},
-    {L"REALiX.HWiNFO", L"HWiNFO", L"Hardware monitoring", L"", L"", L"", L"", L"https://www.hwinfo.com/download/"},
+    {L"REALiX.HWiNFO", L"HWiNFO", L"Hardware monitoring",
+     L"https://www.sac.sk/download/utildiag/hwi_860x.exe", L"HWiNFO-x64.exe", L"", L"", L""},
     {L"CrystalDewWorld.CrystalDiskInfo", L"CrystalDiskInfo", L"Drive health",
      L"https://sourceforge.net/projects/crystaldiskinfo/files/latest/download", L"CrystalDiskInfo.zip", L"", L"", L""},
     {L"", L"TgWsProxy", L"Telegram WebSocket proxy",
@@ -83,9 +84,11 @@ const std::vector<Package> languages = {
      L"https://static.rust-lang.org/rustup/dist/x86_64-pc-windows-msvc/rustup-init.exe", L"rustup-init.exe",
      L"", L"", L""},
     {L"Microsoft.DotNet.SDK.8", L".NET SDK 8", L"Programming platform",
-     L"", L"", L"", L"", L"https://dotnet.microsoft.com/download/dotnet/8.0"},
+     L"https://download.microsoft.com/download/8bdd4263-20c6-4e8b-93df-c599d1ee6900/8abaf360-f0ca-4fe5-b493-222f81155008/dotnet-sdk-8.0.428-win-x64.exe",
+     L"dotnet-sdk-8.0.428-win-x64.exe", L"", L"", L"https://dotnet.microsoft.com/download/dotnet/8.0"},
     {L"PHP.PHP.8.4", L"PHP 8.4", L"Programming language",
-     L"index:https://windows.php.net/downloads/releases/", L"PHP.zip", L"", L"nts-Win32-vs17-x64.zip", L""},
+     L"index:https://windows.php.net/downloads/releases/", L"PHP.zip", L"", L"nts-Win32-vs17-x64.zip",
+     L"https://windows.php.net/download/"},
     {L"RubyInstallerTeam.RubyWithDevKit.3.3", L"Ruby 3.3", L"Programming language",
      L"", L"RubySetup.exe", L"oneclick/rubyinstaller2", L"rubyinstaller-devkit-", L""},
 };
@@ -245,6 +248,10 @@ Outcome install_one(Console& console, const Package& package) {
         const auto lines = text::lines(download.output);
         for (const auto& line : lines) {
             ui::note(console, line);
+        }
+        if (package.page[0] != L'\0') {
+            run(L"cmd.exe /c start \"\" \"" + std::wstring(package.page) + L"\"", false);
+            return Outcome::failure(L"Download failed, opened the vendor page");
         }
         return Outcome::failure(download.message);
     }

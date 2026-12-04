@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.12.1
+
+- HWiNFO uses a direct installer URL.
+- .NET SDK 8 uses a direct Microsoft installer URL with a vendor page fallback.
+- PHP has a vendor page fallback when the release index cannot be parsed.
+- Catalog entries with no direct source now open the vendor page after a failed download.
+
 ## 1.12.0
 
 - Added a Telegram proxy screen for tg-ws-proxy.
