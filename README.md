@@ -2,74 +2,81 @@
 
 Author: daqn4809
 
-Baseline is a console toolkit that prepares a Windows workstation for daily use. It combines a system audit,
-a privacy and debloat pass, performance tuning, software installation, diagnostics and an optional network
-helper in one keyboard-driven interface.
+Baseline is a keyboard-driven Windows setup toolkit. It performs a system audit, privacy and debloat
+changes, performance tuning, software installation, health checks and optional interface customization
+from one console application.
 
-The application is written in C++20 against the Win32 API, has no runtime framework dependency, and is built
-for Windows from Linux with a MinGW-w64 toolchain.
+Written in C++20 against the Win32 API. Built for Windows from Linux with MinGW-w64.
+
+## Status
+
+Baseline is under active development. Treat the following features as experimental; they may not work on
+every Windows build, edition or configuration.
+
+- Interface taskbar position: Windows 10 only. Windows 11 does not support native repositioning. Some
+  Windows 10 builds ignore the registry change until Explorer restarts.
+- Classic context menu: Windows 11 only. Windows 10 ignores it.
+- Guard executable blocking uses Image File Execution Options and a logon scheduled task. Security software
+  may flag or quarantine these changes.
+- Health checks depend on PowerShell, WMI and device drivers. A check can return `SKIP` when a subsystem is
+  unavailable. Automatic fixes are limited to the cases listed in the interface and may require a reboot.
+- Direct download fallbacks depend on vendor pages, GitHub Releases and SourceForge. Links can change
+  without notice.
+- winget may be unavailable or restricted by policy. Direct downloads are used when winget fails.
+- Live performance values are sampled and approximate.
+- Interface changes are written to the current user registry and usually require an Explorer restart.
+
+The full maturity list is in `docs/STATUS.md`.
 
 ## Features
 
-- Pastel console theme with a small mascot, the author name and arrow-key navigation.
-- Application palettes: pastel, cyber, mono and warm.
-- Disclaimer and consent screens before any operation.
-- Triple confirmation for dangerous changes.
-- Live performance screen with CPU, memory, disk and top-process bars.
-- System audit: Windows edition and build, CPU, GPU, memory, uptime, license state, pending reboot, disks.
+- Disclaimer and consent screens, arrow-key navigation and three-step confirmation for dangerous actions.
+- Application palettes: pastel, cyber, mono and warm, persisted between runs.
+- System audit: Windows build, CPU and CPUID details, GPU, memory, uptime, license state, pending reboot,
+  Secure Boot and fixed disks.
 - Quick setup: one confirmed pass over the recommended privacy and performance baseline.
-- Debloat and privacy: bundled applications, additional consumer apps, OneDrive, Xbox components, telemetry
-  services and scheduled tasks, consumer features, advertising identifiers, suggestions, Copilot, Cortana,
-  activity history, Start web results, widgets, feedback prompts.
+- Debloat: bundled and consumer applications, OneDrive, Xbox components, telemetry services and tasks,
+  consumer features, advertising identifiers, suggestions, Copilot, Cortana, activity history, Start web
+  results, widgets and feedback prompts.
 - Deep cleanup: administrator-level services, scheduled tasks, optional features, background apps, Recall,
-  Delivery Optimization peer uploads and Edge extras that are not exposed in the settings interface.
+  Delivery Optimization peer uploads and Edge extras.
 - Performance and gaming: power plan, Game Mode, GPU scheduling, Game DVR, startup delay, scheduling
-  priority, transparency, hibernation.
-- Software: a curated winget catalog, browser installation and direct download for Firefox and Chrome through `curl.exe` with a PowerShell fallback,
-  Windows Memory Diagnostic, installed application list.
-- Unwanted software guard: detects and removes known unwanted processes, services, startup entries and
-  uninstall entries, blocks known executables through Image File Execution Options, enables Defender PUA
-  protection and SmartScreen, and can install a logon guard task that keeps the blocks in place.
-- Network: install and update the Zapret package from its upstream release, open the service tool,
-  inspect service state, remove services.
-- System tools: elevated PowerShell and Command Prompt, Registry Editor, Services, Task Manager,
-  Disk Management, System Properties, environment check.
-- Health check: 34 read-only tests for system, security, storage, network, processes and hygiene, with a
-  score, text, JSON and HTML reports, and optional safe automatic fixes.
-- Interface: theme, transparency, accent color, taskbar position and size, alignment, clock seconds,
-  search box, button grouping, widgets button, Explorer details, visual effects, wallpaper, Explorer restart
-  and an interface reset.
-- Diagnostics and repair: system audit, text and JSON report export, `sfc /verifyonly`, `chkdsk /scan`,
-  log access.
-- Batch changes offer a restore point before they run.
-- `--self-test` validates string conversion, paths, file and registry access, command discovery, large
-  output capture, RDTSC, secure wipe and CPUID.
-- Low-level CPU details through CPUID, RDTSC and inline assembly, available in System tools.
-- Release binary is stripped and section-garbage-collected, about 2.3 MB.
-- System restore: create and list restore points, open System Protection settings.
+  priority, transparency, hibernation, fast startup and mouse acceleration.
+- Software: winget catalog with official direct download fallbacks for every entry, browser installation,
+  Windows Memory Diagnostic and the installed application list.
+- Unwanted software guard: detection and removal, Image File Execution Options blocking, Defender PUA
+  protection, SmartScreen and an optional logon guard task.
+- Network: optional Zapret package installation, update, service restart and removal.
+- System tools: PowerShell, Command Prompt, Registry Editor, Services, Task Manager, Disk Management,
+  System Properties, environment check and CPUID details.
+- Health check: 34 read-only tests across system, security, storage, network, processes and hygiene, with a
+  score, automatic fixes and text, JSON and HTML reports.
+- Interface: theme, transparency, accent color, taskbar options, Explorer details, visual effects,
+  wallpaper, Explorer restart and a reset to Windows defaults.
+- Diagnostics: text and JSON audit reports, `sfc /verifyonly`, `chkdsk /scan` and log access.
+- Live performance: CPU, memory, disk and top-process bars.
+- Low-level module: CPUID, RDTSC and a `rep stosb` secure wipe.
 
-## Safety
+## Safety and scope
 
-- A single-key consent screen is shown before any operation.
-- Administrator rights are required, enforced by the application manifest and a token elevation check.
-- Every change is opt-in, selected directly and confirmed at the point of execution.
-- Single-key navigation: one letter or digit executes a command, without typing a line.
-- Crash reports and unhandled exceptions are written to the log folder.
-- All actions are written to a local log under `%ProgramData%\Baseline\logs`.
-- No telemetry is collected or sent by the application.
-- Network access happens only for an explicit Zapret download or a winget installation.
-- Windows activation is intentionally out of scope.
+- Administrator rights are required by the application manifest and verified with the token elevation state.
+- Every change is opt-in and confirmed at the point of execution. Dangerous batches use three-step
+  confirmation.
+- Batch changes offer a restore point first.
+- Actions are written to `%ProgramData%\Baseline\logs`.
+- No telemetry is collected or sent by Baseline.
+- Network access happens only for an explicit winget operation, browser download or Zapret download.
+- Windows activation and licensing bypass are out of scope.
 
 ## Requirements
 
 - Windows 10 version 1809 or newer, or Windows 11, x86-64.
 - Administrator privileges.
-- winget (App Installer) for the software catalog.
-- PowerShell 5.1 for policy and diagnostic operations.
+- PowerShell 5.1.
+- winget (App Installer) is recommended but not required; direct downloads cover the software catalog.
+- `curl.exe` is included with Windows 10 1803 and newer; PowerShell is the fallback.
 
 ## Build
-
-Cross-compilation from Linux:
 
 ```bash
 cmake -S . -B build -G Ninja \
@@ -78,8 +85,8 @@ cmake -S . -B build -G Ninja \
 cmake --build build
 ```
 
-The binary is written to `dist/baseline.exe`. `scripts/package.sh` produces a release archive and, when
-NSIS is installed, an installer. See `docs/BUILDING.md` for prerequisites and details.
+Output: `dist/baseline.exe`, approximately 2.3 MB. `scripts/package.sh` creates a release archive and,
+when NSIS is installed, an installer. See `docs/BUILDING.md`.
 
 ## Run
 
@@ -87,33 +94,33 @@ NSIS is installed, an installer. See `docs/BUILDING.md` for prerequisites and de
 dist\baseline.exe
 ```
 
-Windows prompts for elevation because the manifest requests administrator rights. Accept the disclaimer,
-then the consent screen, with the arrow keys and Enter. Press one highlighted key to run a command.
+Windows prompts for elevation. Accept the disclaimer and consent with the arrow keys and Enter, or press
+`Y`. Escape or `N` declines.
 
-```powershell
-dist\baseline.exe --check
-dist\baseline.exe --version
-dist\baseline.exe --self-test
-dist\baseline.exe --winget-test
-dist\baseline.exe --download-test https://www.example.com
-dist\baseline.exe --guard
-```
+## Command line
 
-`--check` prints the elevation state, account membership, Windows build and tool availability, then exits.
+| Flag | Purpose |
+| --- | --- |
+| `--check` | Print elevation state, account membership, Windows build and tool availability |
+| `--version` | Print the version |
+| `--self-test` | Run internal checks |
+| `--winget-test` | Print the winget path, version and source list |
+| `--download-test <url>` | Test the download path used by the software screens |
+| `--guard` | Silent guard pass used by the logon task |
 
 ## Repository layout
 
 ```
-src/app           application lifecycle, consent, main menu
-src/core          console, paths, process, registry, service, system, text, logging
-src/ui            shared terminal widgets
-src/diagnostics   health checks and reports
-src/modules       feature modules
-resources         manifest, version information
-cmake             toolchain files
-docs              architecture, building, usage, security
-scripts           build and verification helpers
-dist              release binary
+src/app          application lifecycle, consent, main menu
+src/core         console, download, lowlevel, paths, process, registry, service, system, text, logging
+src/diagnostics  health checks and reports
+src/modules      feature modules
+src/ui           shared terminal widgets
+resources        manifest, icon and version information
+cmake            toolchain files
+docs             architecture, building, usage, security, status, disclaimer
+scripts          build, verify and package helpers
+dist             release binary
 ```
 
 ## Documentation
@@ -122,13 +129,14 @@ dist              release binary
 - `docs/BUILDING.md`
 - `docs/USAGE.md`
 - `docs/SECURITY.md`
+- `docs/STATUS.md`
 - `docs/DISCLAIMER.md`
 
 ## Third-party components
 
 The Network module downloads the Zapret package from
-`https://github.com/Flowseal/zapret-discord-youtube` only when the user explicitly requests it. The package
-is not bundled with Baseline and remains under its own license.
+`https://github.com/Flowseal/zapret-discord-youtube` only on explicit request. The package is not bundled
+and remains under its own license.
 
 ## License
 

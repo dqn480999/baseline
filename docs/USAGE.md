@@ -4,9 +4,13 @@ Run `dist\baseline.exe` from an elevated terminal or accept the elevation prompt
 before the main menu: the disclaimer and the consent confirmation. Accept both with the arrow keys and
 Enter, or press `Y`. Escape or `N` declines.
 
+Some modules are experimental and may not work on every Windows build or edition. See `docs/STATUS.md` for
+the current maturity list. Health checks can return `SKIP` when PowerShell, WMI or a device subsystem is not
+available.
+
 ## Navigation
 
-- Consent screen: left/right or up/down selects, Enter confirms, Escape declines, `Y` and `N` are shortcuts.
+- Disclaimer and consent screens: left/right or up/down selects, Enter confirms, Escape declines, `Y` and `N` are shortcuts.
 - Main menu: arrow keys move, Enter selects. A highlighted letter also selects immediately. `X` or Escape exits.
 - Lists: press a number to run that entry immediately, or use arrow keys and Enter.
 - Multi-select lists: press a number to toggle that entry, Space to toggle the cursor entry, `A` to toggle
@@ -17,6 +21,10 @@ Enter, or press `Y`. Escape or `N` declines.
   prompt.
 - `--check` prints the elevation state and tool availability without opening the interface.
 - `--version` prints the version.
+- `--self-test` runs internal checks.
+- `--winget-test` prints the winget path, version and source list.
+- `--download-test <url>` tests the download path used by the software screens.
+- `--guard` runs the silent guard pass used by the logon task.
 
 ## Quick setup
 
@@ -66,7 +74,8 @@ Teams, Clipchamp and similar packages. Xbox components are intentionally preserv
 
 ## Deep cleanup
 
-Deep cleanup groups administrator-level changes that the normal settings interface does not expose.
+Deep cleanup groups administrator-level changes that the normal settings interface does not expose. Some
+services and optional features are edition-dependent and may be absent.
 
 Telemetry and reporting:
 
@@ -114,15 +123,21 @@ maintenance components, not consumer bloat.
 
 ## Software
 
-The catalog installs packages through winget with silent, non-interactive flags. A package that is already
-installed is reported by winget and does not block the remaining queue.
+The catalog contains desktop applications, utilities and browsers. Each entry follows the same order:
+
+1. winget install with silent, non-interactive flags.
+2. If winget is missing or fails, an official direct installer or a GitHub Releases asset.
+3. If no direct source exists, the vendor download page is opened.
+
+Direct downloads use `curl.exe` with a PowerShell fallback, are validated by size and are started from the
+Downloads folder. Archive packages are extracted first. MSI packages are started through `msiexec`.
 
 Windows Memory Diagnostic schedules the built-in memory test and offers a restart. The installed application
-list opens the classic Programs and Features dialog.
+list opens the classic Programs and Features dialog. Update all packages runs `winget upgrade --all`.
 
 ## Network
 
-The Network module manages the optional Zapret package.
+The Network module manages the optional Zapret package. It is experimental and depends on the upstream release layout and the WinDivert driver.
 
 - Status shows whether the files are present and the state of the `winws2` and `WinDivert` services.
 - Restart service stops and starts the installed service without reinstalling it.
@@ -153,7 +168,8 @@ The guard targets known unwanted software, with 360 Total Security as the defaul
   unwanted software at every sign in.
 - Remove startup guard deletes that task.
 
-Blocking is system-wide and reversible. Existing Image File Execution Options values are saved to
+This module is experimental. Security software may flag Image File Execution Options changes or the logon
+task. Blocking is system-wide and reversible. Existing Image File Execution Options values are saved to
 `%ProgramData%\Baseline\guard-backup.tsv` before they are replaced and restored when the blocks are removed.
 Use Unblock executables if a legitimate program is affected. Remove the startup guard first, otherwise the
 logon task re-applies the blocks at the next sign in. The `--guard`
@@ -163,7 +179,6 @@ flag performs the same removal and blocking without the interface and is intende
 
 The Software menu contains a Browsers screen:
 
-- Update all packages runs `winget upgrade --all` for every package with a newer version.
 - Install Firefox and Install Chrome use winget and fall back to the official installer when winget fails.
 - Direct downloads use `curl.exe` and fall back to PowerShell. The file is validated by size before launch.
 - Download Firefox installer and Download Chrome installer fetch the official installers to the user
@@ -172,7 +187,7 @@ The Software menu contains a Browsers screen:
 
 ## System tools
 
-The tools screen provides direct access to the system without hiding it behind abstractions.
+The tools screen opens standard Windows tools directly.
 
 - Elevated PowerShell and Command Prompt open in the user profile.
 - Registry Editor, Services, Task Manager, Disk Management and System Properties open the standard
@@ -189,7 +204,8 @@ working set. Bars refresh every 700 ms. Escape returns to the menu.
 
 ## Health check
 
-Health check runs read-only tests and produces a score from 0 to 100. Each result has a status, a short
+Health check runs read-only tests and produces a score from 0 to 100. Some checks return `SKIP` when a
+subsystem is unavailable; a skip is not a failure. Each result has a status, a short
 message, optional details and a duration.
 
 - System: Windows build, memory pressure, CPU load, uptime, pending reboot, Secure Boot, critical
@@ -212,7 +228,8 @@ the fixes.
 
 ## Interface
 
-The Interface module customizes the shell without third-party tools.
+The Interface module customizes the shell without third-party tools. It is experimental. Windows 11 does not
+support native taskbar repositioning, and most taskbar changes require an Explorer restart.
 
 - Application palette: pastel, cyber, mono or warm.
 - Theme: dark or light.
@@ -258,6 +275,7 @@ the application.
 
 ## Removal
 
-Baseline does not install a service or an uninstaller. Delete `dist\baseline.exe` to remove the application
-and `%ProgramData%\Baseline` to remove logs, reports and the optional Zapret copy. Registry and policy changes
-remain in effect and can be reverted through Windows settings or a restore point.
+The portable binary does not install a service or an uninstaller; delete `dist\baseline.exe` to remove it.
+The NSIS build registers an uninstaller. Delete `%ProgramData%\Baseline` to remove logs, reports, downloads
+and the optional Zapret copy. Registry and policy changes remain in effect and can be reverted through
+Windows settings or a restore point.

@@ -10,6 +10,7 @@
   download.
 - WinRAR and VLC are resolved from their official download index pages when winget fails.
 - `--winget-test` prints the winget path, version and source list for diagnostics.
+- Documentation refreshed and a project status/maturity document added.
 
 ## 1.9.1
 

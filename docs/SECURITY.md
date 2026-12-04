@@ -3,8 +3,12 @@
 ## Privilege model
 
 Baseline requires administrator rights. The requirement is declared in the application manifest with
-`requireAdministrator` and verified at runtime with a token membership check for the Administrators group.
-If the check fails, the application offers to relaunch elevated and exits.
+`requireAdministrator` and verified at runtime with the token elevation state. Account membership is
+reported separately. If the process is not elevated and the account is an administrator, the application
+offers to relaunch elevated.
+
+Some modules are experimental and depend on edition-specific services, optional features, vendor links or
+security-software behavior. See `docs/STATUS.md`.
 
 The application does not create background services or persistent processes. The optional startup guard
 creates a logon scheduled task named `BaselineGuard` that runs `baseline.exe --guard` and exits. The task is
@@ -21,8 +25,8 @@ Declining writes a log entry and exits with code 0. No operation runs before con
 ## Confirmation
 
 Every module requires an explicit selection. Multi-select screens start with no items selected. Destructive
-operations such as service removal, hibernation disablement and application removal require a separate
-confirmation.
+operations such as Deep cleanup, Quick setup, Guard removal or blocking, health auto-fix and interface reset
+require three-step confirmation: a yes/no prompt, the typed word `CONFIRM`, and a final yes/no prompt.
 
 ## Logging
 
@@ -32,28 +36,30 @@ the computer and user names shown in the audit report.
 
 ## Network access
 
-Baseline performs network access only in two cases:
+Baseline performs network access only on explicit user action:
 
-1. The user confirms a Zapret download. The request goes to the GitHub API and the release asset URL returned
-   by that API.
-2. The user starts a winget installation or a browser download. winget performs its own network access;
-   browser downloads use `curl.exe` with a PowerShell fallback and write only to the user Downloads folder.
+1. A Zapret download. The request goes to the GitHub API and the release asset URL returned by that API.
+2. A winget installation. winget performs its own network access.
+3. A direct software or browser download. `curl.exe` is used first and PowerShell is the fallback. Files are
+   written to the user Downloads folder; GitHub API and vendor index pages are queried to resolve the asset.
+4. Manual packages open the vendor download page in the default browser.
 
 There is no telemetry, analytics, update check or background synchronization.
 
 ## System changes
 
-Changes fall into four groups:
+Changes fall into these groups:
 
 - Appx package removal for all users and from the provisioned image.
 - Registry policy and preference values under `HKLM` and `HKCU`.
 - Image File Execution Options entries used by the guard. Existing `Debugger` values are saved to
   `%ProgramData%\Baseline\guard-backup.tsv` and restored when the blocks are removed.
 - Service start type and state for telemetry services and the optional Zapret services.
-- Command invocations: `powercfg`, `sfc`, `chkdsk`, `mdsched`, `sc`, `winget`, `explorer`.
+- Command invocations: `powercfg`, `sfc`, `chkdsk`, `mdsched`, `sc`, `winget`, `curl`, `explorer`.
+- Downloaded installers in the user Downloads folder, started only after an explicit selection.
 
-The report export and logs are the only files Baseline writes outside of the optional Zapret directory and
-the temporary PowerShell scripts, which are deleted after execution.
+The report export, logs, optional Zapret directory, downloaded installers and temporary PowerShell scripts
+are the files Baseline writes. Temporary scripts are deleted after execution.
 
 ## Windows activation
 

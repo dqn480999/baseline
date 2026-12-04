@@ -11,6 +11,8 @@ shell.
 - Use Baseline only on systems you own or are authorized to administer.
 - Some actions require a reboot, close File Explorer windows or restart the shell.
 - Automatic fixes are limited to the cases listed in the interface; everything else remains manual.
+- Some modules are experimental and may not work on every Windows build or edition. See `docs/STATUS.md`.
+- Downloaded installers are third-party software and are governed by their own licenses.
 
 The disclaimer is shown before the consent screen on every launch. Declining it exits without making any
 changes.

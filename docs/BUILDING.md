@@ -58,8 +58,8 @@ printf '\r\r\033' | wine dist/baseline.exe
 ```
 
 The application should print the disclaimer, accept it with Enter, print the consent screen, accept it with
-Enter, render the main menu and exit with Escape. System operations are not executed during this check. The `scripts/verify.sh` helper asserts that the
-main menu was rendered.
+Enter, render the main menu and exit with Escape. System operations are not executed during this check.
+`scripts/verify.sh` asserts that the main menu was rendered.
 
 Run the internal checks:
 
@@ -68,8 +68,8 @@ export WINEPREFIX="$HOME/.cache/baseline-wine"
 wine dist/baseline.exe --self-test
 ```
 
-The self test covers UTF-8 conversion, JSON escaping, the ProgramData layout, file access, registry access
-and command discovery. It exits non-zero when a check fails.
+The self test covers UTF-8 conversion, JSON escaping, the ProgramData layout, file access, registry access,
+command discovery, large-output capture, RDTSC, secure wipe and CPUID. It exits non-zero when a check fails.
 
 Winget diagnostics:
 
@@ -118,4 +118,7 @@ Runtime API sets.
 - Manifest not applied: confirm `resources/baseline.rc` is part of the target sources and that
   `CMAKE_RC_FLAGS` contains the resources include path.
 - Elevation loop under Wine: Wine does not enforce the manifest; the runtime check may request elevation.
-  Use the smoke test command above, which runs the consent flow directly.
+  Use the smoke test command above, which passes the disclaimer and consent screens.
+- Downloads under Wine: Wine has no `curl.exe` and its PowerShell does not implement the download path.
+  Test downloads on Windows with `--download-test`.
+- Some modules are experimental; see `docs/STATUS.md` before reporting a failure.

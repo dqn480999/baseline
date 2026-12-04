@@ -2,16 +2,16 @@
 
 ## Overview
 
-Baseline is a single-process console application. It is organized in four layers with a strict dependency
+Baseline is a single-process console application. It is organized in five areas with a strict dependency
 direction: modules depend on core and ui, the application depends on modules, and core depends on the Win32
 API only.
 
 ```
-app          Application, consent, main menu
+app          Application lifecycle, disclaimer, consent, main menu
 modules      Feature modules
 diagnostics  Health checks and reports
-ui           Terminal widgets
-core       Console, paths, process, registry, service, system, text, logging
+ui           Terminal widgets, palettes and confirmation flows
+core         Console, download, lowlevel, paths, process, registry, service, system, text, logging
 ```
 
 ## Core
@@ -44,7 +44,10 @@ read through `SoftwareLicensingProduct` and is informational only.
 
 `core/log` appends one line per action with a timestamp and severity. Logs are UTF-8.
 
-`core/text` provides string conversion, formatting and line splitting helpers.
+`core/download` downloads official installers through `curl.exe`, with a PowerShell fallback. It resolves
+GitHub Releases assets and vendor download index pages and validates the resulting file size.
+
+`core/text` provides string conversion, formatting, line splitting and JSON escaping helpers.
 
 `core/lowlevel` uses CPUID and inline assembly for CPU identification, RDTSC timing and a `rep stosb`
 secure wipe.
@@ -54,9 +57,10 @@ parameter handler. Crash reports are written next to the action logs.
 
 ## UI
 
-`ui/widgets` renders the banner, headings, notes and status lines, and implements the shared interaction
-primitives: a single-choice menu, a multi-select list with checkboxes, a confirmation prompt and a text
-prompt. All widgets redraw the full screen and use arrow keys, Enter, Space and Escape.
+`ui/widgets` renders the banner, headings, notes, status lines and progress bars. It implements the shared
+interaction primitives: a single-choice menu, a multi-select list, a confirmation prompt, a two-option
+consent screen, a three-step confirmation and a text prompt. Menus use arrow keys, Enter, Escape, numeric
+shortcuts and optional letter hotkeys.
 
 ## Modules
 
@@ -68,7 +72,7 @@ actions, runs them sequentially, prints a result line per action and returns a s
 | --- | --- |
 | `debloat` | Removes bundled applications and applies consumer-feature and telemetry policy |
 | `performance` | Applies power, GPU, scheduling and desktop tweaks |
-| `software` | Installs packages through winget and launches system diagnostics |
+| `software` | Installs packages through winget with official direct download fallbacks |
 | `network` | Manages the optional Zapret package and its services |
 | `diagnostics` | Prints the audit, exports reports, runs system checks |
 | `restore` | Creates and lists restore points |
@@ -79,6 +83,15 @@ actions, runs them sequentially, prints a result line per action and returns a s
 | `health` | Read-only health checks, safe fixes and text, JSON and HTML reports |
 | `interface` | Taskbar, theme, transparency, Explorer, visual effects and wallpaper customization |
 | `monitor` | Live CPU, memory, disk and process view with bars |
+
+## Download flow
+
+1. `software` tries winget with the package identifier.
+2. On failure or when winget is missing, it selects an official URL, a GitHub Releases asset or a vendor
+   index page.
+3. `core/download` writes the file to the user Downloads folder and validates its size.
+4. Installers are started directly, MSI packages through `msiexec`, archives after extraction.
+5. Failures preserve the process output tail for display and logging.
 
 ## Self test
 
@@ -106,13 +119,15 @@ service helpers return booleans and are aggregated by the calling module.
 ## External dependencies
 
 - Win32 API and the Universal C Runtime.
-- PowerShell 5.1 for policy, restore and diagnostic operations.
-- winget for software installation.
+- PowerShell 5.1 for policy, restore and diagnostic operations, and as a download fallback.
+- `curl.exe` for downloads. It ships with Windows 10 1803 and newer.
+- winget is recommended for software installation but optional.
+- GitHub Releases and vendor download pages for direct fallbacks.
 - The optional Zapret archive, downloaded by explicit user action.
 
 ## Design constraints
 
-- No runtime framework, no installer dependency, no external DLL shipped with the binary.
+- No runtime framework dependency. The portable binary needs no installer; the optional NSIS package is separate.
 - Static GCC and C++ runtime linkage.
 - No comments in source files; intent is expressed through naming and structure.
 - Documentation lives in `docs`, not in code.
