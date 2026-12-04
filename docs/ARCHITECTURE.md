@@ -43,6 +43,9 @@ read through `SoftwareLicensingProduct` and is informational only.
 
 `core/text` provides string conversion, formatting and line splitting helpers.
 
+`core/crash` installs an unhandled exception filter, a terminate handler, a new handler and a CRT invalid
+parameter handler. Crash reports are written next to the action logs.
+
 ## UI
 
 `ui/widgets` renders the banner, headings, notes and status lines, and implements the shared interaction
@@ -64,12 +67,14 @@ actions, runs them sequentially, prints a result line per action and returns a s
 | `diagnostics` | Prints the audit, exports reports, runs system checks |
 | `restore` | Creates and lists restore points |
 | `quick_setup` | Applies a curated safe subset of the other modules |
+| `tools` | Opens standard system tools and prints an environment check |
 
 ## Execution model
 
-1. The manifest requests administrator rights. A runtime token check verifies the result.
-2. The consent screen requires the exact word `AGREE`.
-3. The main menu collects a numeric choice and dispatches to one module.
+1. The manifest requests administrator rights. A token elevation check verifies the result and reports the
+   account membership separately.
+2. The consent screen accepts Enter or Y.
+3. The main menu dispatches on a single highlighted key or a digit.
 4. Modules render selection screens, confirm, execute, log and return.
 
 There is no background service, no scheduled task and no persistent process.

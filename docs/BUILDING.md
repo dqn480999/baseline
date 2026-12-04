@@ -50,11 +50,12 @@ path `resources`, configured in `CMakeLists.txt`.
 
 ```bash
 export WINEPREFIX="$HOME/.cache/baseline-wine"
-printf 'AGREE\rq' | wine dist/baseline.exe
+printf '\rx' | wine dist/baseline.exe
 ```
 
-The application should print the consent screen, accept the confirmation, render the main menu and exit on
-`q`. System operations are not executed during this check.
+The application should print the consent screen, accept it with Enter, render the main menu and exit with
+`x`. System operations are not executed during this check. The `scripts/verify.sh` helper asserts that the
+main menu was rendered.
 
 ## Inspecting the binary
 

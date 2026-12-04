@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.1.0
+
+- Elevation is detected through the token elevation state instead of group membership.
+- The consent screen accepts Enter or Y instead of a typed word.
+- Single-key main menu and numeric shortcuts in every list.
+- System tools screen: PowerShell, Command Prompt, Registry Editor, Services, Task Manager, Disk
+  Management, System Properties, environment check.
+- Module exceptions are caught, logged and reported without closing the application.
+- Unhandled exceptions write a crash report to the log folder.
+- Invalid CRT parameters and allocation failures are logged.
+- Command line flags `--check` and `--version`.
+
 ## 1.0.0
 
 Initial release.

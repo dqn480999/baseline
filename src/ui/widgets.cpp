@@ -10,7 +10,7 @@ namespace baseline::ui {
 
 namespace {
 
-constexpr const wchar_t* version = L"1.0.0";
+constexpr const wchar_t* version = L"1.1.0";
 
 void rule(Console& console) {
     console.set(Color::muted);
@@ -88,6 +88,9 @@ void pause(Console& console) {
 }
 
 int menu(Console& console, std::wstring_view title, const std::vector<MenuEntry>& entries, int initial) {
+    if (entries.empty()) {
+        return -1;
+    }
     int selected = initial;
     if (selected < 0 || selected >= static_cast<int>(entries.size())) {
         selected = 0;
@@ -107,6 +110,11 @@ int menu(Console& console, std::wstring_view title, const std::vector<MenuEntry>
                 console.set(entry.enabled ? Color::normal : Color::muted);
                 console.write(L"     ");
             }
+            if (index < 9) {
+                console.write(std::to_wstring(index + 1) + L". ");
+            } else {
+                console.write(L"   ");
+            }
             console.write(entry.label);
             if (!entry.hint.empty()) {
                 console.set(Color::muted);
@@ -115,9 +123,15 @@ int menu(Console& console, std::wstring_view title, const std::vector<MenuEntry>
             console.reset();
             console.line();
         }
-        footer(console, L"↑/↓ move   Enter select   Esc back");
+        footer(console, L"1-9 quick   ↑/↓ move   Enter select   Esc back");
         const int key = read_key();
-        if (key == 1072 || key == 'k' || key == 'K') {
+        if (key >= '1' && key <= '9') {
+            const int target = key - '1';
+            if (target < static_cast<int>(entries.size()) && entries[target].enabled) {
+                console.show_cursor();
+                return target;
+            }
+        } else if (key == 1072 || key == 'k' || key == 'K') {
             selected = (selected - 1 + static_cast<int>(entries.size())) % static_cast<int>(entries.size());
         } else if (key == 1080 || key == 'j' || key == 'J') {
             selected = (selected + 1) % static_cast<int>(entries.size());
@@ -135,6 +149,9 @@ int menu(Console& console, std::wstring_view title, const std::vector<MenuEntry>
 
 std::vector<bool> multi_select(Console& console, std::wstring_view title, const std::vector<MenuEntry>& entries,
                                const std::vector<bool>& selected) {
+    if (entries.empty()) {
+        return {};
+    }
     std::vector<bool> state = selected;
     state.resize(entries.size(), false);
     int cursor = 0;
@@ -147,6 +164,11 @@ std::vector<bool> multi_select(Console& console, std::wstring_view title, const 
             const bool active = static_cast<int>(index) == cursor;
             console.set(active ? Color::accent : Color::normal);
             console.write(active ? L"   ▸ " : L"     ");
+            if (index < 9) {
+                console.write(std::to_wstring(index + 1) + L". ");
+            } else {
+                console.write(L"   ");
+            }
             console.write(checkbox(state[index]) + L" " + entries[index].label);
             if (!entries[index].hint.empty()) {
                 console.set(Color::muted);
@@ -155,9 +177,15 @@ std::vector<bool> multi_select(Console& console, std::wstring_view title, const 
             console.reset();
             console.line();
         }
-        footer(console, L"↑/↓ move   Space toggle   A all   Enter apply   Esc cancel");
+        footer(console, L"1-9 toggle   Space toggle   A all   Enter apply   Esc cancel");
         const int key = read_key();
-        if (key == 1072 || key == 'k' || key == 'K') {
+        if (key >= '1' && key <= '9') {
+            const int target = key - '1';
+            if (target < static_cast<int>(entries.size())) {
+                state[target] = !state[target];
+                cursor = target;
+            }
+        } else if (key == 1072 || key == 'k' || key == 'K') {
             cursor = (cursor - 1 + static_cast<int>(entries.size())) % static_cast<int>(entries.size());
         } else if (key == 1080 || key == 'j' || key == 'J') {
             cursor = (cursor + 1) % static_cast<int>(entries.size());

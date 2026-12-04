@@ -1,14 +1,17 @@
 # Usage
 
-Run `dist\baseline.exe` from an elevated terminal or accept the elevation prompt. The consent screen
-requires the exact word `AGREE`.
+Run `dist\baseline.exe` from an elevated terminal or accept the elevation prompt. Press Enter or `Y` on the
+consent screen to continue.
 
 ## Navigation
 
-- Main menu: type a number and press Enter. `Q` or Escape exits.
-- Lists: arrow keys move, Enter selects, Escape returns.
-- Multi-select lists: Space toggles an item, `A` toggles all, Enter applies, Escape cancels.
+- Main menu: press one highlighted key. No Enter is required. Escape exits.
+- Lists: press a number to run that entry immediately, or use arrow keys and Enter.
+- Multi-select lists: press a number to toggle that entry, Space to toggle the cursor entry, `A` to toggle
+  all, Enter to apply, Escape to cancel.
 - Confirmations: `Y` or Enter accepts the default, `N` declines.
+- `--check` prints the elevation state and tool availability without opening the interface.
+- `--version` prints the version.
 
 ## Quick setup
 
@@ -82,6 +85,16 @@ The Network module manages the optional Zapret package.
 
 The package is not bundled. Review the upstream documentation and your local regulations before enabling it.
 
+## System tools
+
+The tools screen provides direct access to the system without hiding it behind abstractions.
+
+- Elevated PowerShell and Command Prompt open in the user profile.
+- Registry Editor, Services, Task Manager, Disk Management and System Properties open the standard
+  Windows tools.
+- Environment check prints the elevation state, account membership, Windows build, PowerShell and winget
+  availability.
+
 ## Diagnostics and repair
 
 - System audit prints the machine snapshot, license state, pending reboot and fixed disks.
@@ -100,6 +113,10 @@ the Windows dialog.
 
 Every action is appended to a timestamped UTF-8 log in `%ProgramData%\Baseline\logs`. Each file is named
 `baseline-YYYYMMDD-HHMMSS.log`.
+
+If an unhandled exception occurs, a `crash-YYYYMMDD-HHMMSS.txt` file is written to the same folder with the
+exception code and address. Module failures are caught, logged and shown in the interface without closing
+the application.
 
 ## Removal
 

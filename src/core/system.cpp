@@ -17,6 +17,18 @@
 namespace baseline {
 
 bool is_administrator() {
+    HANDLE token = nullptr;
+    if (OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &token) == FALSE) {
+        return false;
+    }
+    TOKEN_ELEVATION elevation{};
+    DWORD size = sizeof(elevation);
+    const BOOL queried = GetTokenInformation(token, TokenElevation, &elevation, sizeof(elevation), &size);
+    CloseHandle(token);
+    return queried != FALSE && elevation.TokenIsElevated != 0;
+}
+
+bool is_user_administrator() {
     SID_IDENTIFIER_AUTHORITY authority = SECURITY_NT_AUTHORITY;
     PSID administrators = nullptr;
     if (AllocateAndInitializeSid(&authority, 2, SECURITY_BUILTIN_DOMAIN_RID, DOMAIN_ALIAS_RID_ADMINS, 0, 0, 0, 0,
@@ -81,6 +93,7 @@ Snapshot collect_snapshot() {
     }
     snapshot.uptime_ms = GetTickCount64();
     snapshot.administrator = is_administrator();
+    snapshot.user_administrator = is_user_administrator();
     return snapshot;
 }
 

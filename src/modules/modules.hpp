@@ -11,5 +11,6 @@ void network(Console& console);
 void diagnostics(Console& console);
 void restore(Console& console);
 void quick_setup(Console& console);
+void tools(Console& console);
 
 }

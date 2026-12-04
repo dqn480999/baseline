@@ -27,7 +27,8 @@ std::vector<std::wstring> snapshot_lines() {
     lines.push_back(L"GPU: " + snapshot.gpu);
     lines.push_back(L"Memory: " + text::format_bytes(snapshot.memory_bytes));
     lines.push_back(L"Uptime: " + text::format_duration(snapshot.uptime_ms));
-    lines.push_back(L"Administrator: " + std::wstring(snapshot.administrator ? L"yes" : L"no"));
+    lines.push_back(L"Elevated process: " + std::wstring(snapshot.administrator ? L"yes" : L"no"));
+    lines.push_back(L"Administrator account: " + std::wstring(snapshot.user_administrator ? L"yes" : L"no"));
     lines.push_back(L"License: " + activation_summary());
     lines.push_back(L"Pending reboot: " + pending_reboot_summary());
     for (const auto& disk : disk_summary()) {

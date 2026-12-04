@@ -1,8 +1,59 @@
+#include <exception>
+#include <string>
+
+#include <windows.h>
+
 #include "app/application.hpp"
 #include "core/console.hpp"
+#include "core/crash.hpp"
+#include "core/paths.hpp"
+#include "core/process.hpp"
+#include "core/system.hpp"
+#include "core/text.hpp"
+#include "ui/widgets.hpp"
 
-int main() {
+namespace {
+
+int check_environment() {
     baseline::Console console;
-    baseline::Application application(console);
-    return application.run();
+    baseline::ui::banner(console);
+    baseline::ui::heading(console, L"ENVIRONMENT CHECK");
+    const baseline::Snapshot snapshot = baseline::collect_snapshot();
+    baseline::ui::note(console, L"Elevated process: " + std::wstring(snapshot.administrator ? L"yes" : L"no"));
+    baseline::ui::note(console, L"Administrator account: " +
+                                    std::wstring(snapshot.user_administrator ? L"yes" : L"no"));
+    baseline::ui::note(console, L"Windows: " + snapshot.product_name + L" " + snapshot.build);
+    baseline::ui::note(console, L"PowerShell: " + std::wstring(baseline::command_exists(L"powershell") ? L"yes" : L"no"));
+    baseline::ui::note(console, L"winget: " + std::wstring(baseline::command_exists(L"winget") ? L"yes" : L"no"));
+    baseline::ui::note(console, L"Logs: " + baseline::paths::logs_dir().wstring());
+    return 0;
+}
+
+}
+
+int main(int argc, char** argv) {
+    baseline::install_crash_handler();
+    try {
+        if (argc > 1) {
+            const std::string flag = argv[1];
+            if (flag == "--check") {
+                return check_environment();
+            }
+            if (flag == "--version") {
+                baseline::Console console;
+                console.line(L"Baseline 1.1.0");
+                return 0;
+            }
+        }
+        baseline::Console console;
+        baseline::Application application(console);
+        return application.run();
+    } catch (const std::exception& error) {
+        const std::wstring message = L"Baseline stopped: " + baseline::text::from_utf8(error.what());
+        MessageBoxW(nullptr, message.c_str(), L"Baseline", MB_OK | MB_ICONERROR);
+        return 1;
+    } catch (...) {
+        MessageBoxW(nullptr, L"Baseline stopped with an unknown error.", L"Baseline", MB_OK | MB_ICONERROR);
+        return 1;
+    }
 }

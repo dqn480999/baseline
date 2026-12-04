@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(baseline VERSION 1.0.0 LANGUAGES CXX RC)
+project(baseline VERSION 1.1.0 LANGUAGES CXX RC)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -15,6 +15,7 @@ add_executable(baseline
     src/main.cpp
     src/app/application.cpp
     src/core/console.cpp
+    src/core/crash.cpp
     src/core/log.cpp
     src/core/paths.cpp
     src/core/process.cpp
@@ -31,6 +32,7 @@ add_executable(baseline
     src/modules/diagnostics.cpp
     src/modules/restore.cpp
     src/modules/quick_setup.cpp
+    src/modules/tools.cpp
     resources/baseline.rc
 )
 

@@ -18,14 +18,18 @@ for Windows from Linux with a MinGW-w64 toolchain.
 - Software: a curated winget catalog, Windows Memory Diagnostic, installed application list.
 - Network: install and update the Zapret package from its upstream release, open the service tool,
   inspect service state, remove services.
+- System tools: elevated PowerShell and Command Prompt, Registry Editor, Services, Task Manager,
+  Disk Management, System Properties, environment check.
 - Diagnostics and repair: system audit, report export, `sfc /verifyonly`, `chkdsk /scan`, log access.
 - System restore: create and list restore points, open System Protection settings.
 
 ## Safety
 
-- A consent screen is shown before any operation.
-- Administrator rights are required, enforced by the application manifest and a runtime check.
-- Every change is opt-in and confirmed at the point of execution.
+- A single-key consent screen is shown before any operation.
+- Administrator rights are required, enforced by the application manifest and a token elevation check.
+- Every change is opt-in, selected directly and confirmed at the point of execution.
+- Single-key navigation: one letter or digit executes a command, without typing a line.
+- Crash reports and unhandled exceptions are written to the log folder.
 - All actions are written to a local log under `%ProgramData%\Baseline\logs`.
 - No telemetry is collected or sent by the application.
 - Network access happens only for an explicit Zapret download or a winget installation.
@@ -57,8 +61,15 @@ The binary is written to `dist/baseline.exe`. See `docs/BUILDING.md` for prerequ
 dist\baseline.exe
 ```
 
-Windows prompts for elevation because the manifest requests administrator rights. Type `AGREE` on the
-consent screen to continue.
+Windows prompts for elevation because the manifest requests administrator rights. Press Enter or `Y` on the
+consent screen to continue. Press one highlighted key to run a command.
+
+```powershell
+dist\baseline.exe --check
+dist\baseline.exe --version
+```
+
+`--check` prints the elevation state, account membership, Windows build and tool availability, then exits.
 
 ## Repository layout
 

@@ -17,10 +17,12 @@ struct Snapshot {
     std::uint64_t memory_bytes{0};
     std::uint64_t uptime_ms{0};
     bool administrator{false};
+    bool user_administrator{false};
     bool secure_boot{false};
 };
 
 bool is_administrator();
+bool is_user_administrator();
 bool relaunch_elevated();
 Snapshot collect_snapshot();
 std::wstring activation_summary();

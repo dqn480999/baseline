@@ -1,5 +1,7 @@
 #include "app/application.hpp"
 
+#include <cwctype>
+#include <exception>
 #include <string>
 #include <vector>
 
@@ -13,116 +15,148 @@
 
 namespace baseline {
 
+namespace {
+
+struct Option {
+    wchar_t key;
+    const wchar_t* label;
+    const wchar_t* hint;
+};
+
+const Option options[] = {
+    {L'q', L"Quick setup", L"Recommended privacy and performance baseline"},
+    {L'd', L"Debloat and privacy", L"Applications, telemetry, suggestions"},
+    {L'p', L"Performance and gaming", L"Power, GPU scheduling, Game Mode"},
+    {L's', L"Software", L"Install applications with winget"},
+    {L'n', L"Network", L"Zapret for Discord and YouTube"},
+    {L't', L"System tools", L"PowerShell, registry, services, diagnostics"},
+    {L'i', L"Diagnostics and repair", L"Audit, report, system checks"},
+    {L'r', L"System restore", L"Create and list restore points"},
+    {L'l', L"Logs", L"Open the action log folder"},
+    {L'x', L"Exit", L""},
+};
+
+void dispatch(Console& console, int id) {
+    switch (id) {
+        case 0:
+            modules::quick_setup(console);
+            break;
+        case 1:
+            modules::debloat(console);
+            break;
+        case 2:
+            modules::performance(console);
+            break;
+        case 3:
+            modules::software(console);
+            break;
+        case 4:
+            modules::network(console);
+            break;
+        case 5:
+            modules::tools(console);
+            break;
+        case 6:
+            modules::diagnostics(console);
+            break;
+        case 7:
+            modules::restore(console);
+            break;
+        case 8:
+            baseline::run(L"explorer.exe \"" + paths::logs_dir().wstring() + L"\"", false);
+            break;
+        default:
+            break;
+    }
+}
+
+}
+
 Application::Application(Console& console) : console_(console) {}
 
 bool Application::consent() {
     console_.clear();
     ui::banner(console_);
     ui::heading(console_, L"BEFORE YOU CONTINUE");
-    ui::note(console_, L"Baseline changes Windows settings, background services and installed software.");
-    ui::note(console_, L"Every action requires confirmation and is written to a local log.");
-    ui::note(console_, L"A restore point is recommended before the first run.");
+    ui::note(console_, L"Baseline changes Windows settings and runs system tools.");
+    ui::note(console_, L"Every action is explicit, confirmed and written to a local log.");
+    ui::note(console_, L"You are in control: nothing runs unless you select it.");
     console_.line();
-    ui::warning(console_, L"Administrator rights are required for every operation.");
-    ui::note(console_, L"Nothing is downloaded or installed until you choose it.");
+    ui::warning(console_, L"Administrator rights are required.");
+    ui::note(console_, L"Press Enter or Y to continue, Esc to exit.");
+    console_.set(Color::strong);
+    console_.write(L"  Continue? ");
+    console_.reset();
+    const int key = read_key();
     console_.line();
-    ui::note(console_, L"Type AGREE to accept and continue, or press Esc to exit.");
-    const std::wstring answer = ui::prompt(console_, L"Confirmation:");
-    return text::lower(answer) == L"agree";
+    return key == 13 || key == 'y' || key == 'Y';
 }
 
 void Application::main_loop() {
     const Snapshot snapshot = collect_snapshot();
     const std::wstring context = snapshot.computer_name + L"  |  " + snapshot.product_name + L" " +
-                                 snapshot.build;
+                                 snapshot.build + L"  |  " + (snapshot.administrator ? L"elevated" : L"standard");
     while (true) {
-        const std::vector<ui::MenuEntry> entries = {
-            {L"Quick setup", L"Recommended privacy and performance baseline", true},
-            {L"Debloat and privacy", L"Applications, telemetry, suggestions", true},
-            {L"Performance and gaming", L"Power, GPU scheduling, Game Mode", true},
-            {L"Software", L"Install applications with winget", true},
-            {L"Network", L"Zapret for Discord and YouTube", true},
-            {L"Diagnostics and repair", L"Audit, report, system checks", true},
-            {L"System restore", L"Create and list restore points", true},
-            {L"Open logs", L"Browse the action log", true},
-            {L"Exit", L"", true},
-        };
         console_.clear();
         ui::banner(console_);
         ui::heading(console_, L"MAIN MENU");
         ui::note(console_, context);
         console_.line();
-        for (std::size_t index = 0; index < entries.size(); ++index) {
-            console_.set(Color::muted);
-            console_.write(L"   " + std::to_wstring(index + 1) + L". ");
+        for (const auto& option : options) {
+            console_.set(Color::accent);
+            console_.write(L"   [");
+            console_.write(std::wstring(1, static_cast<wchar_t>(std::towupper(option.key))));
+            console_.write(L"]  ");
             console_.set(Color::normal);
-            console_.write(entries[index].label);
-            if (!entries[index].hint.empty()) {
+            console_.write(option.label);
+            if (option.hint[0] != L'\0') {
                 console_.set(Color::muted);
-                console_.write(L"   " + entries[index].hint);
+                console_.write(L"   " + std::wstring(option.hint));
             }
             console_.reset();
             console_.line();
         }
-        ui::footer(console_, L"Enter a number, then press Enter. Q to quit.");
+        ui::footer(console_, L"Press a highlighted key. Esc exits.");
 
-        std::wstring input;
-        while (true) {
-            const int key = read_key();
-            if (key == 13) {
+        const int key = read_key();
+        if (key == 27) {
+            return;
+        }
+        int chosen = -1;
+        for (std::size_t index = 0; index < std::size(options); ++index) {
+            if (key == options[index].key || key == std::towupper(options[index].key)) {
+                chosen = static_cast<int>(index);
                 break;
             }
-            if (key == 'q' || key == 'Q' || key == 27) {
-                return;
-            }
-            if (key >= '0' && key <= '9' && input.size() < 2) {
-                input.push_back(static_cast<wchar_t>(key));
-                console_.write(std::wstring(1, static_cast<wchar_t>(key)));
-            } else if (key == 8 && !input.empty()) {
-                input.pop_back();
-                console_.write(L"\b \b");
+        }
+        if (chosen < 0 && key >= '1' && key <= '9') {
+            const int index = key - '1';
+            if (index < static_cast<int>(std::size(options))) {
+                chosen = index;
             }
         }
-        if (input.empty()) {
+        if (chosen < 0) {
             continue;
         }
-        int number = 0;
-        for (const wchar_t digit : input) {
-            number = number * 10 + static_cast<int>(digit - L'0');
+        if (chosen == static_cast<int>(std::size(options)) - 1) {
+            return;
         }
-        const int choice = number - 1;
-        if (choice < 0 || choice >= static_cast<int>(entries.size())) {
-            continue;
-        }
-        switch (choice) {
-            case 0:
-                modules::quick_setup(console_);
-                break;
-            case 1:
-                modules::debloat(console_);
-                break;
-            case 2:
-                modules::performance(console_);
-                break;
-            case 3:
-                modules::software(console_);
-                break;
-            case 4:
-                modules::network(console_);
-                break;
-            case 5:
-                modules::diagnostics(console_);
-                break;
-            case 6:
-                modules::restore(console_);
-                break;
-            case 7:
-                baseline::run(L"explorer.exe \"" + paths::logs_dir().wstring() + L"\"", false);
-                break;
-            case 8:
-                return;
-            default:
-                break;
+        log(Level::info, L"Menu: " + std::wstring(options[chosen].label));
+        try {
+            dispatch(console_, chosen);
+        } catch (const std::exception& error) {
+            log(Level::error, L"Module failed: " + text::from_utf8(error.what()));
+            console_.clear();
+            ui::banner(console_);
+            ui::failure(console_, L"Operation failed: " + text::from_utf8(error.what()));
+            ui::note(console_, L"The error was written to the log.");
+            ui::pause(console_);
+        } catch (...) {
+            log(Level::error, L"Module failed with an unknown error");
+            console_.clear();
+            ui::banner(console_);
+            ui::failure(console_, L"Operation failed with an unknown error");
+            ui::pause(console_);
         }
     }
 }
@@ -132,14 +166,22 @@ int Application::run() {
     if (!is_administrator()) {
         console_.clear();
         ui::banner(console_);
-        ui::failure(console_, L"Administrator rights are required.");
-        ui::note(console_, L"Restart the application and accept the elevation prompt.");
+        ui::failure(console_, L"This process is not elevated.");
+        if (is_user_administrator()) {
+            ui::note(console_, L"Restarting with administrator rights.");
+            ui::pause(console_);
+            if (relaunch_elevated()) {
+                return 0;
+            }
+            ui::failure(console_, L"Elevation was cancelled or failed.");
+        } else {
+            ui::note(console_, L"Sign in with an administrator account and try again.");
+        }
         ui::pause(console_);
-        relaunch_elevated();
         return 1;
     }
     log_startup();
-    log(Level::info, L"Administrator session confirmed");
+    log(Level::info, L"Elevated session confirmed");
     if (!consent()) {
         log(Level::warning, L"Consent declined");
         return 0;
