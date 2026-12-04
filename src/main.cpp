@@ -62,6 +62,20 @@ int main(int argc, char** argv) {
                 }
                 return 1;
             }
+            if (flag == "--winget-test") {
+                baseline::Console console;
+                const auto print = [&console](const std::wstring& command) {
+                    console.line(L"> " + command);
+                    const baseline::ProcessResult result = baseline::run(command, true);
+                    for (const auto& line : baseline::text::lines(result.output)) {
+                        console.line(L"  " + line);
+                    }
+                };
+                print(L"where winget");
+                print(L"winget --version");
+                print(L"winget source list");
+                return 0;
+            }
             if (flag == "--self-test") {
                 return baseline::run_self_test();
             }
@@ -73,7 +87,7 @@ int main(int argc, char** argv) {
             }
             if (flag == "--version") {
                 baseline::Console console;
-                console.line(L"Baseline 1.9.1 by daqn4809");
+                console.line(L"Baseline 1.9.2 by daqn4809");
                 return 0;
             }
         }

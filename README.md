@@ -45,7 +45,7 @@ for Windows from Linux with a MinGW-w64 toolchain.
 - `--self-test` validates string conversion, paths, file and registry access, command discovery, large
   output capture, RDTSC, secure wipe and CPUID.
 - Low-level CPU details through CPUID, RDTSC and inline assembly, available in System tools.
-- Release binary is stripped and section-garbage-collected, about 2.2 MB.
+- Release binary is stripped and section-garbage-collected, about 2.3 MB.
 - System restore: create and list restore points, open System Protection settings.
 
 ## Safety
@@ -94,6 +94,7 @@ then the consent screen, with the arrow keys and Enter. Press one highlighted ke
 dist\baseline.exe --check
 dist\baseline.exe --version
 dist\baseline.exe --self-test
+dist\baseline.exe --winget-test
 dist\baseline.exe --download-test https://www.example.com
 dist\baseline.exe --guard
 ```

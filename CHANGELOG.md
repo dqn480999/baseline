@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.9.2
+
+- Every catalog package has an official direct download or a GitHub Releases fallback when winget fails or
+  is unavailable.
+- GitHub asset selection prefers x64 builds.
+- Archives such as CrystalDiskInfo are extracted and the installer is started automatically.
+- winget success is validated against "no applicable installer" output; failures fall through to the direct
+  download.
+- WinRAR and VLC are resolved from their official download index pages when winget fails.
+- `--winget-test` prints the winget path, version and source list for diagnostics.
+
 ## 1.9.1
 
 - Browser downloads use `curl.exe` with a PowerShell fallback, official Mozilla and Google URLs, size

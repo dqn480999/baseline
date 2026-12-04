@@ -5,6 +5,7 @@
 
 #include "core/download.hpp"
 #include "core/log.hpp"
+#include "core/outcome.hpp"
 #include "core/paths.hpp"
 #include "core/process.hpp"
 #include "core/text.hpp"
@@ -18,27 +19,48 @@ struct Package {
     const wchar_t* id;
     const wchar_t* label;
     const wchar_t* hint;
+    const wchar_t* url;
+    const wchar_t* filename;
+    const wchar_t* repo;
+    const wchar_t* pattern;
+    const wchar_t* page;
 };
 
 const std::vector<Package> catalog = {
-    {L"Valve.Steam", L"Steam", L"Game platform"},
-    {L"Discord.Discord", L"Discord", L"Voice and text chat"},
-    {L"Telegram.TelegramDesktop", L"Telegram", L"Messenger"},
-    {L"7zip.7zip", L"7-Zip", L"Archive manager"},
-    {L"RARLab.WinRAR", L"WinRAR", L"Archive manager"},
-    {L"VideoLAN.VLC", L"VLC", L"Media player"},
-    {L"Mozilla.Firefox", L"Firefox", L"Web browser"},
-    {L"Google.Chrome", L"Chrome", L"Web browser"},
-    {L"Git.Git", L"Git", L"Version control"},
-    {L"Microsoft.VisualStudioCode", L"Visual Studio Code", L"Code editor"},
-    {L"Notepad++.Notepad++", L"Notepad++", L"Text editor"},
-    {L"OBSProject.OBSStudio", L"OBS Studio", L"Recording and streaming"},
-    {L"Spotify.Spotify", L"Spotify", L"Music streaming"},
-    {L"Microsoft.PowerToys", L"PowerToys", L"Windows utilities"},
-    {L"ShareX.ShareX", L"ShareX", L"Screenshots and capture"},
-    {L"qBittorrent.qBittorrent", L"qBittorrent", L"BitTorrent client"},
-    {L"REALiX.HWiNFO", L"HWiNFO", L"Hardware monitoring"},
-    {L"CrystalDewWorld.CrystalDiskInfo", L"CrystalDiskInfo", L"Drive health"},
+    {L"Valve.Steam", L"Steam", L"Game platform",
+     L"https://cdn.akamai.steamstatic.com/client/installer/SteamSetup.exe", L"SteamSetup.exe", L"", L"", L""},
+    {L"Discord.Discord", L"Discord", L"Voice and text chat",
+     L"https://discord.com/api/downloads/distributions/app/installers/latest?channel=stable&platform=win&arch=x64",
+     L"DiscordSetup.exe", L"", L"", L""},
+    {L"Telegram.TelegramDesktop", L"Telegram", L"Messenger", L"", L"TelegramSetup.exe",
+     L"telegramdesktop/tdesktop", L"tsetup", L""},
+    {L"7zip.7zip", L"7-Zip", L"Archive manager", L"", L"7zip-x64.exe", L"ip7z/7zip", L"-x64.exe", L""},
+    {L"RARLab.WinRAR", L"WinRAR", L"Archive manager",
+     L"index:https://www.win-rar.com/download.html", L"WinRARSetup.exe", L"", L"winrar-x64-", L""},
+    {L"VideoLAN.VLC", L"VLC", L"Media player",
+     L"index:https://get.videolan.org/vlc/last/win64/", L"VLCSetup.exe", L"", L"win64.exe", L""},
+    {L"Mozilla.Firefox", L"Firefox", L"Web browser",
+     L"https://download.mozilla.org/?product=firefox-latest-ssl&os=win64&lang=en-US", L"FirefoxSetup.exe", L"", L"", L""},
+    {L"Google.Chrome", L"Chrome", L"Web browser",
+     L"https://dl.google.com/chrome/install/ChromeStandaloneSetup64.exe", L"ChromeStandaloneSetup64.exe", L"", L"", L""},
+    {L"Git.Git", L"Git", L"Version control", L"", L"GitSetup.exe", L"git-for-windows/git", L"-64-bit.exe", L""},
+    {L"Microsoft.VisualStudioCode", L"Visual Studio Code", L"Code editor",
+     L"https://update.code.visualstudio.com/latest/win32-x64-user/stable", L"VSCodeSetup.exe", L"", L"", L""},
+    {L"Notepad++.Notepad++", L"Notepad++", L"Text editor", L"", L"NotepadPlusPlusSetup.exe",
+     L"notepad-plus-plus/notepad-plus-plus", L"Installer.x64.exe", L""},
+    {L"OBSProject.OBSStudio", L"OBS Studio", L"Recording and streaming", L"", L"OBSSetup.exe",
+     L"obsproject/obs-studio", L"Windows-x64-Installer.exe", L""},
+    {L"Spotify.Spotify", L"Spotify", L"Music streaming",
+     L"https://download.scdn.co/SpotifySetup.exe", L"SpotifySetup.exe", L"", L"", L""},
+    {L"Microsoft.PowerToys", L"PowerToys", L"Windows utilities", L"", L"PowerToysSetup.exe",
+     L"microsoft/PowerToys", L"PowerToysSetup-", L""},
+    {L"ShareX.ShareX", L"ShareX", L"Screenshots and capture", L"", L"ShareXSetup.exe",
+     L"ShareX/ShareX", L"setup-x64.exe", L""},
+    {L"qBittorrent.qBittorrent", L"qBittorrent", L"BitTorrent client",
+     L"https://sourceforge.net/projects/qbittorrent/files/latest/download", L"qBittorrentSetup.exe", L"", L"", L""},
+    {L"REALiX.HWiNFO", L"HWiNFO", L"Hardware monitoring", L"", L"", L"", L"", L"https://www.hwinfo.com/download/"},
+    {L"CrystalDewWorld.CrystalDiskInfo", L"CrystalDiskInfo", L"Drive health",
+     L"https://sourceforge.net/projects/crystaldiskinfo/files/latest/download", L"CrystalDiskInfo.zip", L"", L"", L""},
 };
 
 std::wstring winget_command() {
@@ -80,12 +102,90 @@ void show_tail(Console& console, const ProcessResult& result) {
     }
 }
 
-void install_packages(Console& console) {
-    if (!ensure_winget(console)) {
-        ui::pause(console);
-        return;
+bool winget_available() {
+    return winget_command() != L"winget" || command_exists(L"winget");
+}
+
+Outcome launch_installer(const std::filesystem::path& file) {
+    const std::wstring extension = text::lower(file.extension().wstring());
+    if (extension == L".zip") {
+        const std::filesystem::path folder = paths::downloads_dir() / file.stem();
+        const std::wstring script = L"$ErrorActionPreference = 'Stop'; Expand-Archive -LiteralPath \"" +
+                                    file.wstring() + L"\" -DestinationPath \"" + folder.wstring() +
+                                    L"\" -Force";
+        if (!run_powershell(script).ok()) {
+            return Outcome::failure(L"Cannot extract the archive");
+        }
+        std::error_code error;
+        for (const auto& entry : std::filesystem::recursive_directory_iterator(folder, error)) {
+            if (error) {
+                break;
+            }
+            if (entry.is_regular_file(error) && text::lower(entry.path().extension().wstring()) == L".exe") {
+                const std::wstring command = L"cmd.exe /c start \"\" \"" + entry.path().wstring() + L"\"";
+                run(command, false);
+                return Outcome::success(L"Installer started from the extracted archive");
+            }
+        }
+        return Outcome::failure(L"No installer found in the archive");
+    }
+    if (extension == L".msi") {
+        const std::wstring command = L"cmd.exe /c start \"\" msiexec /i \"" + file.wstring() + L"\"";
+        run(command, false);
+        return Outcome::success(L"MSI installer started");
+    }
+    const std::wstring command = L"cmd.exe /c start \"\" \"" + file.wstring() + L"\"";
+    run(command, false);
+    return Outcome::success(L"Installer started");
+}
+
+Outcome install_one(Console& console, const Package& package) {
+    if (winget_available()) {
+        std::wstring arguments = L"install --id ";
+        arguments += package.id;
+        arguments += L" --source winget -e --silent --accept-package-agreements --accept-source-agreements";
+        const ProcessResult result = run_winget(arguments);
+        log(result.ok() ? Level::success : Level::warning,
+            L"Install " + std::wstring(package.id) + L" exit " + std::to_wstring(result.exit_code));
+        const std::wstring output = text::lower(text::from_utf8(result.output));
+        const bool no_installer = output.find(L"no applicable installer") != std::wstring::npos ||
+                                  output.find(L"no package found") != std::wstring::npos;
+        if (result.ok() && !no_installer) {
+            return Outcome::success(L"Installed with winget");
+        }
+        ui::warning(console, L"winget failed, trying the official download");
+        show_tail(console, result);
+    } else {
+        ui::warning(console, L"winget is not available, using the official download");
     }
 
+    DownloadResult download;
+    const std::wstring url = package.url;
+    if (url.rfind(L"index:", 0) == 0) {
+        download = download_index_asset(url.substr(6), package.pattern, package.filename);
+    } else if (package.repo[0] != L'\0') {
+        download = download_github_asset(package.repo, package.pattern, package.filename);
+    } else if (package.url[0] != L'\0') {
+        download = download_file(package.url, package.filename);
+    } else if (package.page[0] != L'\0') {
+        run(L"cmd.exe /c start \"\" \"" + std::wstring(package.page) + L"\"", false);
+        return Outcome::failure(L"winget failed, opened the vendor page");
+    } else {
+        return Outcome::failure(L"No download source is configured");
+    }
+
+    if (!download.ok) {
+        const auto lines = text::lines(download.output);
+        for (const auto& line : lines) {
+            ui::note(console, line);
+        }
+        return Outcome::failure(download.message);
+    }
+    ui::success(console, L"Downloaded: " + download.file.wstring());
+    return launch_installer(download.file);
+}
+
+void install_packages(Console& console) {
     std::vector<ui::MenuEntry> entries;
     entries.reserve(catalog.size());
     for (const auto& package : catalog) {
@@ -101,33 +201,29 @@ void install_packages(Console& console) {
     ui::banner(console);
     ui::heading(console, L"SOFTWARE INSTALLATION");
     int installed = 0;
+    int total = 0;
     for (std::size_t index = 0; index < catalog.size(); ++index) {
         if (!selected[index]) {
             continue;
         }
+        ++total;
         const Package& package = catalog[index];
         console.set(Color::normal);
         console.line(L"  Installing: " + std::wstring(package.label));
         console.reset();
-        std::wstring arguments = L"install --id ";
-        arguments += package.id;
-        arguments += L" --source winget -e --silent --accept-package-agreements --accept-source-agreements";
-        const ProcessResult result = run_winget(arguments);
-        log(result.ok() ? Level::success : Level::warning,
-            L"Install " + std::wstring(package.id) + L" exit " + std::to_wstring(result.exit_code));
-        if (result.ok()) {
-            ui::success(console, std::wstring(package.label) + L" installed");
+        const Outcome outcome = install_one(console, package);
+        if (outcome.ok) {
+            ui::success(console, std::wstring(package.label) + L": " + outcome.message);
             ++installed;
         } else {
-            ui::failure(console, std::wstring(package.label) + L" failed, exit code " +
-                                    std::to_wstring(result.exit_code));
+            ui::failure(console, std::wstring(package.label) + L": " + outcome.message);
         }
+        log(outcome.ok ? Level::success : Level::warning,
+            L"Package " + std::wstring(package.id) + L": " + outcome.message);
     }
-    ui::footer(console, std::to_wstring(installed) + L" packages installed");
+    ui::footer(console, std::to_wstring(installed) + L" of " + std::to_wstring(total) + L" packages installed");
     ui::pause(console);
 }
-
-
 
 void update_all(Console& console) {
     if (!ensure_winget(console)) {
