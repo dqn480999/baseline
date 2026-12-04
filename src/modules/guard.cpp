@@ -8,6 +8,7 @@
 
 #include "core/log.hpp"
 #include "core/outcome.hpp"
+#include "core/paths.hpp"
 #include "core/process.hpp"
 #include "core/registry.hpp"
 #include "core/service.hpp"
@@ -85,6 +86,46 @@ std::wstring block_state() {
     return std::to_wstring(blocked) + L" of " + std::to_wstring(std::size(blocked_images));
 }
 
+
+bool detected_any() {
+    for (const wchar_t* process : known_processes) {
+        if (process_running(process)) {
+            return true;
+        }
+    }
+    for (const wchar_t* name : known_services) {
+        if (service::exists(name)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+std::wstring guard_task_command() {
+    return L"schtasks /Create /TN \"BaselineGuard\" /SC ONLOGON /RL HIGHEST /F /TR \"\\\"" +
+           paths::executable().wstring() + L"\\\" --guard\"";
+}
+
+Outcome install_guard_task() {
+    const ProcessResult result = run(guard_task_command(), true);
+    if (!result.ok()) {
+        return Outcome::failure(L"Startup guard task could not be created");
+    }
+    return Outcome::success(L"Startup guard installed");
+}
+
+Outcome remove_guard_task() {
+    const ProcessResult result = run(L"schtasks /Delete /TN \"BaselineGuard\" /F", true);
+    if (!result.ok()) {
+        return Outcome::failure(L"Startup guard task is not present");
+    }
+    return Outcome::success(L"Startup guard removed");
+}
+
+bool guard_task_present() {
+    return run(L"schtasks /Query /TN \"BaselineGuard\"", true).ok();
+}
+
 void show_status(Console& console) {
     console.clear();
     ui::banner(console);
@@ -113,6 +154,7 @@ void show_status(Console& console) {
         ui::success(console, L"No known unwanted software detected");
     }
     ui::note(console, L"Execution blocks: " + block_state());
+    ui::note(console, L"Startup guard: " + std::wstring(guard_task_present() ? L"installed" : L"not installed"));
     ui::pause(console);
 }
 
@@ -217,6 +259,8 @@ void guard(Console& console) {
             {L"Enable Defender PUA protection", L"Blocks potentially unwanted applications", true},
             {L"Enable SmartScreen", L"Set SmartScreen to block", true},
             {L"Installed applications", L"Open the classic uninstall list", true},
+            {L"Install startup guard", L"Re-apply blocks at every sign in", true},
+            {L"Remove startup guard", L"Delete the logon task", true},
         };
         const int choice = ui::menu(console, L"UNWANTED SOFTWARE GUARD", entries);
         if (choice < 0) {
@@ -263,10 +307,31 @@ void guard(Console& console) {
             case 6:
                 baseline::run(L"control.exe appwiz.cpl", false);
                 break;
+            case 7:
+                console.line();
+                run_action(console, L"Startup guard", install_guard_task());
+                ui::pause(console);
+                break;
+            case 8:
+                console.line();
+                run_action(console, L"Startup guard", remove_guard_task());
+                ui::pause(console);
+                break;
             default:
                 break;
         }
     }
+}
+
+
+int guard_silent() {
+    log(Level::info, L"Guard task started");
+    if (detected_any()) {
+        remove_unwanted();
+    }
+    block_executables();
+    log(Level::info, L"Guard task finished");
+    return 0;
 }
 
 }

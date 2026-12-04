@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.0
+
+- Optional startup guard: a logon scheduled task re-applies executable blocks and removes detected
+  unwanted software silently.
+- `--guard` command line mode used by the scheduled task.
+- Version bumped to 1.3.0.
+
 ## 1.2.0
 
 - Expanded debloat: additional consumer applications, OneDrive removal, Xbox components, telemetry

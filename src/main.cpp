@@ -10,6 +10,7 @@
 #include "core/process.hpp"
 #include "core/system.hpp"
 #include "core/text.hpp"
+#include "modules/modules.hpp"
 #include "ui/widgets.hpp"
 
 namespace {
@@ -36,12 +37,15 @@ int main(int argc, char** argv) {
     try {
         if (argc > 1) {
             const std::string flag = argv[1];
+            if (flag == "--guard") {
+                return baseline::modules::guard_silent();
+            }
             if (flag == "--check") {
                 return check_environment();
             }
             if (flag == "--version") {
                 baseline::Console console;
-                console.line(L"Baseline 1.2.0");
+                console.line(L"Baseline 1.3.0");
                 return 0;
             }
         }

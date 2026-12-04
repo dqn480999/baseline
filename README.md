@@ -20,7 +20,7 @@ for Windows from Linux with a MinGW-w64 toolchain.
   Windows Memory Diagnostic, installed application list.
 - Unwanted software guard: detects and removes known unwanted processes, services, startup entries and
   uninstall entries, blocks known executables through Image File Execution Options, enables Defender PUA
-  protection and SmartScreen.
+  protection and SmartScreen, and can install a logon guard task that keeps the blocks in place.
 - Network: install and update the Zapret package from its upstream release, open the service tool,
   inspect service state, remove services.
 - System tools: elevated PowerShell and Command Prompt, Registry Editor, Services, Task Manager,

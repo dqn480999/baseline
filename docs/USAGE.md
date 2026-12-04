@@ -103,8 +103,14 @@ The guard targets known unwanted software, with 360 Total Security as the defaul
 - Enable Defender PUA protection turns on potentially unwanted application blocking.
 - Enable SmartScreen sets the SmartScreen policy to block.
 - Installed applications opens the classic uninstall list for manual removal.
+- Install startup guard creates a logon scheduled task named `BaselineGuard` that runs
+  `baseline.exe --guard` with the highest privileges. The task re-applies the blocks and removes detected
+  unwanted software at every sign in.
+- Remove startup guard deletes that task.
 
 Blocking is system-wide and reversible. Use Unblock executables if a legitimate program is affected.
+The `--guard` flag performs the same removal and blocking without the interface and is intended for the
+scheduled task.
 
 ## Browsers
 

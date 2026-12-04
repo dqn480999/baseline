@@ -13,5 +13,6 @@ void restore(Console& console);
 void quick_setup(Console& console);
 void tools(Console& console);
 void guard(Console& console);
+int guard_silent();
 
 }
