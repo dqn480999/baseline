@@ -190,6 +190,7 @@ void network(Console& console) {
             {L"Open service tool", L"Choose a strategy and install the service", true},
             {L"Open install folder", L"Explore the extracted files", true},
             {L"Remove services", L"Stop and delete service entries", true},
+            {L"Telegram proxy", L"tg-ws-proxy prebuilt or source setup", true},
         };
         const int choice = ui::menu(console, L"NETWORK", entries);
         if (choice < 0) {
@@ -213,6 +214,9 @@ void network(Console& console) {
                 break;
             case 5:
                 remove_services(console);
+                break;
+            case 6:
+                telegram_proxy(console);
                 break;
             default:
                 break;

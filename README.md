@@ -46,7 +46,7 @@ The full maturity list is in `docs/STATUS.md`.
   Windows Memory Diagnostic and the installed application list.
 - Unwanted software guard: detection and removal, Image File Execution Options blocking, Defender PUA
   protection, SmartScreen and an optional logon guard task.
-- Network: optional Zapret package installation, update, service restart and removal.
+- Network: optional Zapret package installation, update, service restart and removal; Telegram proxy (tg-ws-proxy) with a prebuilt download or a Python 3.12 source setup.
 - System tools: PowerShell, Command Prompt, Registry Editor, Services, Task Manager, Disk Management,
   System Properties, environment check and CPUID details.
 - Health check: 34 read-only tests across system, security, storage, network, processes and hygiene, with a

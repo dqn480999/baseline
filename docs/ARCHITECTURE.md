@@ -74,7 +74,7 @@ actions, runs them sequentially, prints a result line per action and returns a s
 | `debloat` | Removes bundled applications and applies consumer-feature and telemetry policy |
 | `performance` | Applies power, GPU, scheduling and desktop tweaks |
 | `software` | Installs packages through winget with official direct download fallbacks |
-| `network` | Manages the optional Zapret package and its services |
+| `network` | Manages Zapret and the Telegram proxy |
 | `diagnostics` | Prints the audit, exports reports, runs system checks |
 | `restore` | Creates and lists restore points |
 | `quick_setup` | Applies a curated safe subset of the other modules |

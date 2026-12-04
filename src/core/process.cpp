@@ -80,7 +80,9 @@ std::string decode_console(const std::string& value) {
 
 }
 
-ProcessResult run(std::wstring_view command, bool capture) {
+namespace {
+
+ProcessResult run_internal(std::wstring_view command, const wchar_t* directory, bool capture) {
     ProcessResult result;
     SECURITY_ATTRIBUTES attributes{};
     attributes.nLength = sizeof(attributes);
@@ -112,7 +114,7 @@ ProcessResult run(std::wstring_view command, bool capture) {
     std::wstring mutable_command(command);
     const DWORD flags = capture ? CREATE_NO_WINDOW : 0;
     const BOOL created = CreateProcessW(nullptr, mutable_command.data(), nullptr, nullptr, capture ? TRUE : FALSE,
-                                        flags, nullptr, nullptr, &startup, &process);
+                                        flags, nullptr, directory, &startup, &process);
     if (null_input != INVALID_HANDLE_VALUE) {
         CloseHandle(null_input);
     }
@@ -168,6 +170,16 @@ ProcessResult run(std::wstring_view command, bool capture) {
         CloseHandle(pipe_read);
     }
     return result;
+}
+
+}
+
+ProcessResult run(std::wstring_view command, bool capture) {
+    return run_internal(command, nullptr, capture);
+}
+
+ProcessResult run_in(std::wstring_view command, const std::filesystem::path& directory, bool capture) {
+    return run_internal(command, directory.c_str(), capture);
 }
 
 ProcessResult run_powershell(std::wstring_view script) {

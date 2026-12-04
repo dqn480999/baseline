@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.12.0
+
+- Added a Telegram proxy screen for tg-ws-proxy.
+- Prebuilt Windows and Windows 7 builds download from the latest GitHub release.
+- Source setup downloads the repository archive, installs Python 3.12 when needed, creates a virtual
+  environment and runs `pip install -e .`.
+- Added IPv6 disablement, dependency installation and `windows.py` launch.
+- Fixed the TgWsProxy catalog entry to use the GitHub release asset.
+
 ## 1.11.0
 
 - Multi-select lists support arrow keys and Enter only: Enter toggles the current item, the Continue row

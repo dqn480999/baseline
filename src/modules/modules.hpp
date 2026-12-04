@@ -16,6 +16,7 @@ void guard(Console& console);
 void health_check(Console& console);
 void interface(Console& console);
 void monitor(Console& console);
+void telegram_proxy(Console& console);
 void deep_cleanup(Console& console);
 int guard_silent();
 

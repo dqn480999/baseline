@@ -1,0 +1,13 @@
+https://github.com/Flowseal/tg-ws-proxy.git
+
+скачать питон 3.12  
+
+зайти в директорию скачать библиотеки 
+
+pip install -e .
+
+
+выключить айпи в 6  
+
+запустить windows.py
+

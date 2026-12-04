@@ -13,6 +13,7 @@ Baseline is under active development. The table below describes the current matu
 | Browser installers | Stable | Official Mozilla and Google URLs, with a PowerShell fallback. |
 | Unwanted software guard | Experimental | Image File Execution Options and the logon task may be flagged by security software. |
 | Network (Zapret) | Experimental | Depends on the upstream release layout and WinDivert driver. |
+| Telegram proxy | Experimental | Prebuilt builds and Python source setup depend on upstream releases and package indexes. |
 | System tools | Stable | Standard Windows tools and CPUID. |
 | Health check | Experimental | Some checks return SKIP when PowerShell, WMI or a device subsystem is unavailable. |
 | Automatic fixes | Experimental | Limited set. Some fixes require a reboot. Recycle Bin and temporary file cleanup are destructive. |

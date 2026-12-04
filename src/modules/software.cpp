@@ -65,8 +65,8 @@ const std::vector<Package> catalog = {
     {L"CrystalDewWorld.CrystalDiskInfo", L"CrystalDiskInfo", L"Drive health",
      L"https://sourceforge.net/projects/crystaldiskinfo/files/latest/download", L"CrystalDiskInfo.zip", L"", L"", L""},
     {L"", L"TgWsProxy", L"Telegram WebSocket proxy",
-     L"https://sourceforge.net/projects/tg-ws-proxy.mirror/files/v1.12.0/TgWsProxy_windows_7_64bit.exe/download",
-     L"TgWsProxy.exe", L"", L"", L""},
+     L"https://github.com/Flowseal/tg-ws-proxy/releases/latest/download/TgWsProxy_windows.exe",
+     L"TgWsProxy_windows.exe", L"", L"", L""},
 };
 
 const std::vector<Package> languages = {

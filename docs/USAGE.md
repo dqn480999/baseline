@@ -166,6 +166,23 @@ The Network module manages the optional Zapret package. It is experimental and d
 
 The package is not bundled. Review the upstream documentation and your local regulations before enabling it.
 
+### Telegram proxy
+
+The Network menu contains a Telegram proxy screen for `tg-ws-proxy`.
+
+- Install prebuilt downloads `TgWsProxy_windows.exe` from the latest GitHub release and starts it.
+- Install prebuilt for Windows 7 downloads the 64-bit Windows 7 build.
+- Set up from source downloads the repository archive, installs Python 3.12 when needed, creates `.venv` and
+  runs `pip install -e .`.
+- Install dependencies only repeats the pip step in an existing source tree.
+- Disable IPv6 writes the Tcpip6 policy and disables the ms_tcpip6 binding on adapters. A reboot is
+  recommended.
+- Run from source starts `windows.py` with the virtual environment.
+- Open project page and Open install folder expose the upstream repository and local source.
+
+The source setup follows the upstream sequence: repository, Python 3.12, dependencies, IPv6, `windows.py`.
+It is experimental and depends on upstream changes and network access.
+
 ## Unwanted software guard
 
 The guard targets known unwanted software, with 360 Total Security as the default target.
