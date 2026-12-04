@@ -10,6 +10,7 @@ public:
     int run();
 
 private:
+    bool disclaimer();
     bool consent();
     void main_loop();
 

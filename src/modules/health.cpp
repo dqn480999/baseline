@@ -62,7 +62,10 @@ void offer_fixes(Console& console, health::Report& report) {
     }
     console.line();
     ui::note(console, std::to_wstring(fixes.size()) + L" issues can be fixed automatically.");
-    if (!ui::confirm(console, L"Apply automatic fixes now?", false)) {
+    if (!ui::triple_confirm(console, L"AUTO FIX",
+                            {L"Fixes change system policy, services or files.",
+                             L"Temporary files and the Recycle Bin may be cleared.",
+                             L"You are responsible for the changes you approve."})) {
         return;
     }
     std::vector<ui::MenuEntry> entries;

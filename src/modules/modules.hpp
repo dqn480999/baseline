@@ -15,6 +15,7 @@ void tools(Console& console);
 void guard(Console& console);
 void health_check(Console& console);
 void interface(Console& console);
+void monitor(Console& console);
 void deep_cleanup(Console& console);
 int guard_silent();
 

@@ -77,7 +77,8 @@ actions, runs them sequentially, prints a result line per action and returns a s
 | `guard` | Detects and blocks known unwanted software and enables PUA and SmartScreen protection |
 | `deep` | Administrator-level services, tasks, optional features and policy changes |
 | `health` | Read-only health checks, safe fixes and text, JSON and HTML reports |
-| `interface` | Taskbar, theme, transparency and wallpaper customization |
+| `interface` | Taskbar, theme, transparency, Explorer, visual effects and wallpaper customization |
+| `monitor` | Live CPU, memory, disk and process view with bars |
 
 ## Self test
 
@@ -88,7 +89,7 @@ non-zero exit code on failure and is used by the CI workflow.
 
 1. The manifest requests administrator rights. A token elevation check verifies the result and reports the
    account membership separately.
-2. The consent screen accepts Enter or Y.
+2. The disclaimer and consent screens accept with the arrow keys and Enter.
 3. The main menu dispatches on a single highlighted key or a digit.
 4. Modules render selection screens, confirm, execute, log and return.
 

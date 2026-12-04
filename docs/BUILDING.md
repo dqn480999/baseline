@@ -54,11 +54,11 @@ path `resources`, configured in `CMakeLists.txt`.
 
 ```bash
 export WINEPREFIX="$HOME/.cache/baseline-wine"
-printf '\r\033' | wine dist/baseline.exe
+printf '\r\r\033' | wine dist/baseline.exe
 ```
 
-The application should print the consent screen, accept it with Enter, render the main menu and exit with
-Escape. System operations are not executed during this check. The `scripts/verify.sh` helper asserts that the
+The application should print the disclaimer, accept it with Enter, print the consent screen, accept it with
+Enter, render the main menu and exit with Escape. System operations are not executed during this check. The `scripts/verify.sh` helper asserts that the
 main menu was rendered.
 
 Run the internal checks:

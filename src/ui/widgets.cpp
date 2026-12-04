@@ -11,7 +11,7 @@ namespace baseline::ui {
 
 namespace {
 
-constexpr const wchar_t* version = L"1.8.0";
+constexpr const wchar_t* version = L"1.9.0";
 
 void rule(Console& console) {
     console.set(Color::muted);
@@ -318,6 +318,53 @@ bool consent_screen(Console& console, std::wstring_view title, const std::vector
             return selected == 0;
         }
     }
+}
+
+
+bool triple_confirm(Console& console, std::wstring_view title, const std::vector<std::wstring>& warnings) {
+    console.clear();
+    banner(console);
+    heading(console, title);
+    for (const auto& warning : warnings) {
+        console.set(Color::danger);
+        console.line(L"  " + warning);
+        console.reset();
+    }
+    console.line();
+    if (!confirm(console, L"Step 1 of 3: continue?", false)) {
+        return false;
+    }
+    const std::wstring answer = prompt(console, L"Step 2 of 3: type CONFIRM to proceed:");
+    if (text::lower(text::trim(answer)) != L"confirm") {
+        console.set(Color::danger);
+        console.line(L"  Confirmation text did not match. Nothing was changed.");
+        console.reset();
+        pause(console);
+        return false;
+    }
+    if (!confirm(console, L"Step 3 of 3: apply the changes now?", false)) {
+        return false;
+    }
+    return true;
+}
+
+std::wstring bar(double percent, int width) {
+    if (width < 4) {
+        width = 4;
+    }
+    double value = percent;
+    if (value < 0.0) {
+        value = 0.0;
+    }
+    if (value > 100.0) {
+        value = 100.0;
+    }
+    const int filled = static_cast<int>((value / 100.0) * static_cast<double>(width));
+    std::wstring result;
+    for (int index = 0; index < width; ++index) {
+        result += index < filled ? L"█" : L"░";
+    }
+    return result;
 }
 
 }

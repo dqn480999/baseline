@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.9.0
+
+- Disclaimer screen before consent on every launch.
+- Three-step confirmation for dangerous actions: selection, typed `CONFIRM`, final confirmation.
+- Application palettes: pastel, cyber, mono and warm, persisted in the registry.
+- Live performance screen with CPU, memory, disk and top-process bars.
+- Interface expanded with Explorer details, taskbar extras, visual effects and an interface reset.
+- Health check additions: CPU load, Windows Update service, driver errors and risky listening ports.
+- Health summary and reports use score bars.
+- Version bumped to 1.9.0.
+
 ## 1.8.0
 
 - Health check can apply safe automatic fixes for detected issues: long paths, TRIM, SmartScreen,

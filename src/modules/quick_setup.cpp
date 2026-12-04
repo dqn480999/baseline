@@ -50,7 +50,10 @@ void quick_setup(Console& console) {
     ui::note(console, L"Applies privacy, performance and background service changes.");
     ui::note(console, L"Applications are not removed and no software is installed.");
     ui::note(console, L"A restore point is created first.");
-    if (!ui::confirm(console, L"Run the recommended setup now?", false)) {
+    if (!ui::triple_confirm(console, L"QUICK SETUP",
+                            {L"This applies privacy and performance changes system-wide.",
+                             L"A restore point is created first.",
+                             L"You are responsible for the changes you approve."})) {
         return;
     }
 

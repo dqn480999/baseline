@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(baseline VERSION 1.8.0 LANGUAGES CXX RC)
+project(baseline VERSION 1.9.0 LANGUAGES CXX RC)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -40,6 +40,7 @@ add_executable(baseline
     src/modules/deep.cpp
     src/modules/health.cpp
     src/modules/interface.cpp
+    src/modules/monitor.cpp
     resources/baseline.rc
 )
 
@@ -53,7 +54,7 @@ target_link_options(baseline PRIVATE
     -static -static-libgcc -static-libstdc++
     "$<$<CONFIG:Release>:-Wl,--gc-sections>"
     "$<$<CONFIG:Release>:-s>")
-target_link_libraries(baseline PRIVATE advapi32 shell32 ole32 user32 shlwapi)
+target_link_libraries(baseline PRIVATE advapi32 shell32 ole32 user32 shlwapi psapi)
 
 set_target_properties(baseline PROPERTIES
     OUTPUT_NAME "baseline"

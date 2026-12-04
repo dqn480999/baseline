@@ -13,7 +13,9 @@ current elevated session and finishes before control returns to the menu.
 
 ## Consent
 
-The consent screen explains the scope of changes. Select Accept and continue with the arrow keys and Enter, or press `Y`. Escape or `N` declines.
+A disclaimer screen is shown first and states that the software is provided as is and that the operator is
+responsible for the approved changes. The consent screen follows. Both accept with the arrow keys and Enter
+or `Y`; Escape or `N` declines.
 Declining writes a log entry and exits with code 0. No operation runs before consent.
 
 ## Confirmation

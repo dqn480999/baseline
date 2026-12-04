@@ -338,14 +338,20 @@ void guard(Console& console) {
                 show_status(console);
                 break;
             case 1:
-                if (ui::confirm(console, L"Stop and remove detected unwanted software?", false)) {
+                if (ui::triple_confirm(console, L"REMOVE UNWANTED SOFTWARE",
+                                       {L"Processes will be terminated and services deleted.",
+                                        L"Startup entries will be removed.",
+                                        L"You are responsible for the changes you approve."})) {
                     console.line();
                     run_action(console, L"Removal", remove_unwanted());
                     ui::pause(console);
                 }
                 break;
             case 2:
-                if (ui::confirm(console, L"Block the known executables?", false)) {
+                if (ui::triple_confirm(console, L"BLOCK EXECUTABLES",
+                                       {L"Image File Execution Options entries will be written system-wide.",
+                                        L"Existing values are backed up before replacement.",
+                                        L"Use Unblock to restore them."})) {
                     console.line();
                     run_action(console, L"Block", block_executables());
                     ui::pause(console);
@@ -372,9 +378,14 @@ void guard(Console& console) {
                 baseline::run(L"control.exe appwiz.cpl", false);
                 break;
             case 7:
-                console.line();
-                run_action(console, L"Startup guard", install_guard_task());
-                ui::pause(console);
+                if (ui::triple_confirm(console, L"INSTALL STARTUP GUARD",
+                                       {L"A logon scheduled task named BaselineGuard will be created.",
+                                        L"It runs baseline.exe --guard with the highest privileges.",
+                                        L"You can remove it from this screen."})) {
+                    console.line();
+                    run_action(console, L"Startup guard", install_guard_task());
+                    ui::pause(console);
+                }
                 break;
             case 8:
                 console.line();

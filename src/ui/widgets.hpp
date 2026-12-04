@@ -30,6 +30,8 @@ std::vector<bool> multi_select(Console& console, std::wstring_view title, const 
                                const std::vector<bool>& selected);
 bool confirm(Console& console, std::wstring_view question, bool default_yes = false);
 bool consent_screen(Console& console, std::wstring_view title, const std::vector<std::wstring>& lines);
+bool triple_confirm(Console& console, std::wstring_view title, const std::vector<std::wstring>& warnings);
+std::wstring bar(double percent, int width = 28);
 std::wstring prompt(Console& console, std::wstring_view question);
 
 }

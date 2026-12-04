@@ -32,6 +32,7 @@ const Option options[] = {
     {L'n', L"Network", L"Zapret for Discord and YouTube"},
     {L'g', L"Unwanted software guard", L"Block and remove unwanted software"},
     {L'h', L"Health check", L"System, security, storage and network tests"},
+    {L'm', L"Live performance", L"CPU, memory, disk and top processes"},
     {L'u', L"Interface", L"Taskbar, theme, transparency and wallpaper"},
     {L't', L"System tools", L"PowerShell, registry, services, diagnostics"},
     {L'i', L"Diagnostics and repair", L"Audit, report, system checks"},
@@ -67,18 +68,21 @@ void dispatch(Console& console, int id) {
             modules::health_check(console);
             break;
         case 8:
-            modules::interface(console);
+            modules::monitor(console);
             break;
         case 9:
-            modules::tools(console);
+            modules::interface(console);
             break;
         case 10:
-            modules::diagnostics(console);
+            modules::tools(console);
             break;
         case 11:
-            modules::restore(console);
+            modules::diagnostics(console);
             break;
         case 12:
+            modules::restore(console);
+            break;
+        case 13:
             baseline::run(L"explorer.exe \"" + paths::logs_dir().wstring() + L"\"", false);
             break;
         default:
@@ -89,6 +93,18 @@ void dispatch(Console& console, int id) {
 }
 
 Application::Application(Console& console) : console_(console) {}
+
+bool Application::disclaimer() {
+    const std::vector<std::wstring> lines = {
+        L"Baseline is provided as is, without any warranty.",
+        L"You are solely responsible for any damage caused by the changes you approve.",
+        L"Back up important data and create a restore point before making changes.",
+        L"Use Baseline only on systems you own or administer.",
+        L"Some actions change services, policies, files and the shell.",
+        L"By continuing you accept full responsibility for the result.",
+    };
+    return ui::consent_screen(console_, L"DISCLAIMER", lines);
+}
 
 bool Application::consent() {
     const std::vector<std::wstring> lines = {
@@ -159,6 +175,10 @@ int Application::run() {
     }
     log_startup();
     log(Level::info, L"Elevated session confirmed");
+    if (!disclaimer()) {
+        log(Level::warning, L"Disclaimer declined");
+        return 0;
+    }
     if (!consent()) {
         log(Level::warning, L"Consent declined");
         return 0;

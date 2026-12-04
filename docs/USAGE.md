@@ -1,7 +1,8 @@
 # Usage
 
-Run `dist\baseline.exe` from an elevated terminal or accept the elevation prompt. Press Enter or `Y` on the
-consent screen to continue.
+Run `dist\baseline.exe` from an elevated terminal or accept the elevation prompt. Two screens are shown
+before the main menu: the disclaimer and the consent confirmation. Accept both with the arrow keys and
+Enter, or press `Y`. Escape or `N` declines.
 
 ## Navigation
 
@@ -12,6 +13,8 @@ consent screen to continue.
   all, Enter to apply, Escape to cancel.
 - Confirmations: `Y` or Enter accepts the default, `N` declines.
 - Batch screens offer to create a restore point before applying the selected actions.
+- Dangerous actions use a three-step confirmation: a yes/no prompt, typing `CONFIRM`, and a final yes/no
+  prompt.
 - `--check` prints the elevation state and tool availability without opening the interface.
 - `--version` prints the version.
 
@@ -178,14 +181,20 @@ The tools screen provides direct access to the system without hiding it behind a
 - CPU details prints the CPUID vendor, brand, family, model, stepping, SSE2/AVX/AVX2/AES/FMA/BMI flags and a
   measured TSC frequency.
 
+## Live performance
+
+The Live performance screen samples CPU, memory and system disk usage and lists the top five processes by
+working set. Bars refresh every 700 ms. Escape returns to the menu.
+
 ## Health check
 
 Health check runs read-only tests and produces a score from 0 to 100. Each result has a status, a short
 message, optional details and a duration.
 
-- System: Windows build, memory pressure, uptime, pending reboot, Secure Boot, critical services, time
-  synchronization and recent system errors.
-- Security: Defender, firewall, UAC, Remote Desktop, SmartScreen and the hosts file.
+- System: Windows build, memory pressure, CPU load, uptime, pending reboot, Secure Boot, critical
+  services, Windows Update, driver errors, time synchronization and recent system errors.
+- Security: Defender, firewall, UAC, Remote Desktop, SmartScreen, the hosts file and risky listening
+  ports.
 - Storage: free space, SMART health, read and write roundtrip, long path support, TRIM, dirty bit and
   temporary files.
 - Network: public ping, DNS resolution, HTTPS request, active adapters and listening sockets.
@@ -204,6 +213,7 @@ the fixes.
 
 The Interface module customizes the shell without third-party tools.
 
+- Application palette: pastel, cyber, mono or warm.
 - Theme: dark or light.
 - Transparency and accent color.
 - Taskbar position: bottom, top, left or right on Windows 10. Windows 11 does not support native
@@ -211,7 +221,11 @@ The Interface module customizes the shell without third-party tools.
 - Taskbar size: small, medium or large.
 - Taskbar alignment: left or center on Windows 11.
 - Clock seconds, search box mode, button grouping and the widgets button.
+- Explorer details: file extensions, hidden files, compact mode, recent files and the classic context menu.
+- Taskbar extras: task view, chat and search highlights.
+- Visual effects: animations, menu delay and font smoothing.
 - Wallpaper from a file path.
+- Reset interface restores Windows defaults with a three-step confirmation.
 - Restart Explorer to apply taskbar changes.
 
 Changes are written to the current user registry and are logged. Restart Explorer closes and reopens the

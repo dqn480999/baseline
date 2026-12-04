@@ -12,27 +12,71 @@ namespace baseline {
 
 namespace {
 
+Palette current_palette = Palette::pastel;
+
+struct Colors {
+    const wchar_t* accent;
+    const wchar_t* muted;
+    const wchar_t* success;
+    const wchar_t* warning;
+    const wchar_t* danger;
+    const wchar_t* strong;
+};
+
+const Colors pastel_colors = {L"\x1b[38;5;218m", L"\x1b[38;5;146m", L"\x1b[38;5;121m",
+                              L"\x1b[38;5;222m", L"\x1b[38;5;211m", L"\x1b[1;38;5;183m"};
+const Colors cyber_colors = {L"\x1b[38;5;51m", L"\x1b[38;5;244m", L"\x1b[38;5;46m",
+                             L"\x1b[38;5;214m", L"\x1b[38;5;196m", L"\x1b[1;38;5;201m"};
+const Colors mono_colors = {L"\x1b[38;5;255m", L"\x1b[38;5;245m", L"\x1b[38;5;255m",
+                            L"\x1b[38;5;250m", L"\x1b[38;5;203m", L"\x1b[1;97m"};
+const Colors warm_colors = {L"\x1b[38;5;215m", L"\x1b[38;5;180m", L"\x1b[38;5;150m",
+                            L"\x1b[38;5;222m", L"\x1b[38;5;204m", L"\x1b[1;38;5;223m"};
+
+const Colors& active_colors() {
+    switch (current_palette) {
+        case Palette::cyber:
+            return cyber_colors;
+        case Palette::mono:
+            return mono_colors;
+        case Palette::warm:
+            return warm_colors;
+        case Palette::pastel:
+        default:
+            return pastel_colors;
+    }
+}
+
 const wchar_t* sequence(Color color) {
+    const Colors& colors = active_colors();
     switch (color) {
         case Color::normal:
             return L"\x1b[0m";
         case Color::accent:
-            return L"\x1b[38;5;218m";
+            return colors.accent;
         case Color::muted:
-            return L"\x1b[38;5;146m";
+            return colors.muted;
         case Color::success:
-            return L"\x1b[38;5;121m";
+            return colors.success;
         case Color::warning:
-            return L"\x1b[38;5;222m";
+            return colors.warning;
         case Color::danger:
-            return L"\x1b[38;5;211m";
+            return colors.danger;
         case Color::strong:
-            return L"\x1b[1;38;5;183m";
+            return colors.strong;
     }
     return L"\x1b[0m";
 }
 
 }
+
+void set_palette(Palette palette) {
+    current_palette = palette;
+}
+
+Palette palette() {
+    return current_palette;
+}
+
 
 Console::Console() {
     output_ = GetStdHandle(STD_OUTPUT_HANDLE);

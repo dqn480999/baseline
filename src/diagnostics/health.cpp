@@ -147,6 +147,62 @@ Result check_os() {
     return make(group_system, L"Windows version", Status::fail, L"Outdated or unsupported Windows build", detail);
 }
 
+
+Result check_cpu_load() {
+    const auto lines = powershell_lines(
+        L"(Get-CimInstance Win32_Processor -ErrorAction SilentlyContinue | Measure-Object -Property LoadPercentage "
+        L"-Average).Average");
+    const auto value = lines.empty() ? std::nullopt : parse_signed(lines.front());
+    if (!value.has_value()) {
+        return make(group_system, L"CPU load", Status::skip, L"CPU load is unavailable");
+    }
+    const std::wstring detail = std::to_wstring(value.value()) + L"%";
+    if (value.value() >= 90) {
+        return make(group_system, L"CPU load", Status::warn, L"CPU is under heavy load", detail);
+    }
+    return make(group_system, L"CPU load", Status::pass, L"CPU load is normal", detail);
+}
+
+Result check_windows_update() {
+    const auto state = service::state(L"wuauserv");
+    if (!state.has_value()) {
+        return make(group_system, L"Windows Update", Status::skip, L"Update service is not present");
+    }
+    if (state.value() == L"running") {
+        return make(group_system, L"Windows Update", Status::pass, L"Update service is running");
+    }
+    return make(group_system, L"Windows Update", Status::warn, L"Update service is stopped");
+}
+
+Result check_driver_errors() {
+    const auto lines = powershell_lines(
+        L"(Get-PnpDevice -Status Error -ErrorAction SilentlyContinue | Measure-Object).Count");
+    const auto count = lines.empty() ? std::nullopt : parse_signed(lines.front());
+    if (!count.has_value()) {
+        return make(group_system, L"Driver errors", Status::skip, L"Driver information is unavailable");
+    }
+    if (count.value() > 0) {
+        return make(group_system, L"Driver errors", Status::warn, L"Devices report driver errors",
+                    std::to_wstring(count.value()) + L" devices");
+    }
+    return make(group_system, L"Driver errors", Status::pass, L"No driver errors reported");
+}
+
+Result check_risky_ports() {
+    const auto lines = powershell_lines(
+        L"(Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | Where-Object { "
+        L"@(3389,445,5900) -contains $_.LocalPort } | Measure-Object).Count");
+    const auto count = lines.empty() ? std::nullopt : parse_signed(lines.front());
+    if (!count.has_value()) {
+        return make(group_security, L"Risky listening ports", Status::skip, L"Port information is unavailable");
+    }
+    if (count.value() > 0) {
+        return make(group_security, L"Risky listening ports", Status::warn, L"RDP, SMB or VNC is listening",
+                    std::to_wstring(count.value()) + L" ports");
+    }
+    return make(group_security, L"Risky listening ports", Status::pass, L"No risky ports are listening");
+}
+
 Result check_memory() {
     MEMORYSTATUSEX memory{};
     memory.dwLength = sizeof(memory);
@@ -617,6 +673,9 @@ std::vector<Entry> build_entries() {
     return {
         {group_system, L"Windows version", check_os},
         {group_system, L"Memory pressure", check_memory},
+        {group_system, L"CPU load", check_cpu_load},
+        {group_system, L"Windows Update", check_windows_update},
+        {group_system, L"Driver errors", check_driver_errors},
         {group_system, L"Uptime", check_uptime},
         {group_system, L"Pending reboot", check_pending_reboot},
         {group_system, L"Secure Boot", check_secure_boot},
@@ -629,6 +688,7 @@ std::vector<Entry> build_entries() {
         {group_security, L"Remote Desktop", check_rdp},
         {group_security, L"SmartScreen", check_secure_dns},
         {group_security, L"Hosts file", check_hosts_file},
+        {group_security, L"Risky listening ports", check_risky_ports},
         {group_storage, L"Free disk space", check_disk_space},
         {group_storage, L"Drive health", check_smart},
         {group_storage, L"Read and write test", check_read_write},
@@ -765,6 +825,10 @@ Report run(Console& console, const std::vector<std::wstring>& groups) {
     }
 
     console.line();
+    console.set(Color::accent);
+    console.write(L"  ");
+    console.write(ui::bar(static_cast<double>(report.score()), 30));
+    console.reset();
     console.set(report.failed() > 0 ? Color::danger : report.warned() > 0 ? Color::warning : Color::success);
     console.line(L"  Score: " + std::to_wstring(report.score()) + L" / 100");
     console.reset();

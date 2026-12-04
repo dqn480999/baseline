@@ -12,6 +12,10 @@ for Windows from Linux with a MinGW-w64 toolchain.
 ## Features
 
 - Pastel console theme with a small mascot, the author name and arrow-key navigation.
+- Application palettes: pastel, cyber, mono and warm.
+- Disclaimer and consent screens before any operation.
+- Triple confirmation for dangerous changes.
+- Live performance screen with CPU, memory, disk and top-process bars.
 - System audit: Windows edition and build, CPU, GPU, memory, uptime, license state, pending reboot, disks.
 - Quick setup: one confirmed pass over the recommended privacy and performance baseline.
 - Debloat and privacy: bundled applications, additional consumer apps, OneDrive, Xbox components, telemetry
@@ -30,10 +34,11 @@ for Windows from Linux with a MinGW-w64 toolchain.
   inspect service state, remove services.
 - System tools: elevated PowerShell and Command Prompt, Registry Editor, Services, Task Manager,
   Disk Management, System Properties, environment check.
-- Health check: 30 read-only tests for system, security, storage, network, processes and hygiene, with a
+- Health check: 34 read-only tests for system, security, storage, network, processes and hygiene, with a
   score, text, JSON and HTML reports, and optional safe automatic fixes.
 - Interface: theme, transparency, accent color, taskbar position and size, alignment, clock seconds,
-  search box, button grouping, widgets button, wallpaper and Explorer restart.
+  search box, button grouping, widgets button, Explorer details, visual effects, wallpaper, Explorer restart
+  and an interface reset.
 - Diagnostics and repair: system audit, text and JSON report export, `sfc /verifyonly`, `chkdsk /scan`,
   log access.
 - Batch changes offer a restore point before they run.
@@ -82,8 +87,8 @@ NSIS is installed, an installer. See `docs/BUILDING.md` for prerequisites and de
 dist\baseline.exe
 ```
 
-Windows prompts for elevation because the manifest requests administrator rights. Press Enter or `Y` on the
-consent screen to continue. Press one highlighted key to run a command.
+Windows prompts for elevation because the manifest requests administrator rights. Accept the disclaimer,
+then the consent screen, with the arrow keys and Enter. Press one highlighted key to run a command.
 
 ```powershell
 dist\baseline.exe --check
@@ -115,6 +120,7 @@ dist              release binary
 - `docs/BUILDING.md`
 - `docs/USAGE.md`
 - `docs/SECURITY.md`
+- `docs/DISCLAIMER.md`
 
 ## Third-party components
 

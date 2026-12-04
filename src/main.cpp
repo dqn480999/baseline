@@ -9,6 +9,7 @@
 #include "core/crash.hpp"
 #include "core/paths.hpp"
 #include "core/process.hpp"
+#include "core/registry.hpp"
 #include "core/system.hpp"
 #include "core/text.hpp"
 #include "modules/modules.hpp"
@@ -35,6 +36,10 @@ int check_environment() {
 
 int main(int argc, char** argv) {
     baseline::install_crash_handler();
+    const auto palette = baseline::registry::get_dword(HKEY_CURRENT_USER, L"Software\\Baseline", L"Palette");
+    if (palette.has_value() && palette.value() <= 3) {
+        baseline::set_palette(static_cast<baseline::Palette>(palette.value()));
+    }
     try {
         if (argc > 1) {
             const std::string flag = argv[1];
@@ -49,7 +54,7 @@ int main(int argc, char** argv) {
             }
             if (flag == "--version") {
                 baseline::Console console;
-                console.line(L"Baseline 1.8.0 by daqn4809");
+                console.line(L"Baseline 1.9.0 by daqn4809");
                 return 0;
             }
         }

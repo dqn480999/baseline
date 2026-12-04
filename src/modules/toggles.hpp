@@ -17,6 +17,6 @@ struct Toggle {
 };
 
 void run_toggles(Console& console, std::wstring_view title, std::wstring_view intro,
-                 const std::vector<Toggle>& toggles);
+                 const std::vector<Toggle>& toggles, bool dangerous = false);
 
 }

@@ -7,6 +7,16 @@
 
 namespace baseline {
 
+enum class Palette {
+    pastel,
+    cyber,
+    mono,
+    warm
+};
+
+void set_palette(Palette palette);
+Palette palette();
+
 enum class Color {
     normal,
     accent,

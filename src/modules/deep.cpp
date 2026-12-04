@@ -426,15 +426,15 @@ void deep_cleanup(Console& console) {
         switch (choice) {
             case 0:
                 run_toggles(console, L"DEEP CLEANUP: TELEMETRY AND REPORTING",
-                            L"Administrator-level diagnostics and reporting changes.", telemetry);
+                            L"Administrator-level diagnostics and reporting changes.", telemetry, true);
                 break;
             case 1:
                 run_toggles(console, L"DEEP CLEANUP: SERVICES AND FEATURES",
-                            L"Services and optional features hidden from the settings interface.", services);
+                            L"Services and optional features hidden from the settings interface.", services, true);
                 break;
             case 2:
                 run_toggles(console, L"DEEP CLEANUP: PRIVACY AND CONTENT",
-                            L"Content, synchronization and bundled application policy.", privacy);
+                            L"Content, synchronization and bundled application policy.", privacy, true);
                 break;
             default:
                 break;

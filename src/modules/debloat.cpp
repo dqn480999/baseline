@@ -464,15 +464,15 @@ void debloat(Console& console) {
         switch (choice) {
             case 0:
                 run_toggles(console, L"DEBLOAT: APPLICATIONS",
-                            L"Select the packages to remove. Nothing runs until you press Enter.", applications);
+                            L"Select the packages to remove. Nothing runs until you press Enter.", applications, true);
                 break;
             case 1:
                 run_toggles(console, L"DEBLOAT: TELEMETRY AND ADS",
-                            L"Select the policy changes to apply.", telemetry);
+                            L"Select the policy changes to apply.", telemetry, true);
                 break;
             case 2:
                 run_toggles(console, L"DEBLOAT: PRIVACY AND CONTENT",
-                            L"Select the privacy changes to apply.", privacy);
+                            L"Select the privacy changes to apply.", privacy, true);
                 break;
             default:
                 break;

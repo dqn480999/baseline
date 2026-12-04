@@ -232,6 +232,215 @@ void wallpaper(Console& console) {
 
 }
 
+
+Outcome set_string_value(const wchar_t* key, const wchar_t* name, const std::wstring& value, bool restart) {
+    if (!registry::set_string(HKEY_CURRENT_USER, key, name, value)) {
+        return Outcome::failure(L"Cannot write the setting");
+    }
+    if (restart) {
+        return restart_explorer();
+    }
+    return Outcome::success(L"Setting applied");
+}
+
+void choose_explorer(Console& console) {
+    const std::vector<ui::MenuEntry> entries = {
+        {L"Show file extensions", L"Display extensions in Explorer", true},
+        {L"Hide file extensions", L"Default Windows behavior", true},
+        {L"Show hidden files", L"Display hidden items", true},
+        {L"Hide hidden files", L"Default Windows behavior", true},
+        {L"Compact mode", L"Denser Explorer layout on Windows 11", true},
+        {L"Normal mode", L"Default spacing", true},
+        {L"Track recent files", L"Remember recently used items", true},
+        {L"Stop tracking recent files", L"Improve privacy", true},
+        {L"Classic context menu", L"Windows 11 classic right-click menu", true},
+        {L"Modern context menu", L"Restore the Windows 11 menu", true},
+    };
+    const int choice = ui::menu(console, L"EXPLORER DETAILS", entries);
+    if (choice < 0) {
+        return;
+    }
+    switch (choice) {
+        case 0:
+            show(console, L"File extensions", set_explorer_value(explorer_advanced, L"HideFileExt", 0, true));
+            break;
+        case 1:
+            show(console, L"File extensions", set_explorer_value(explorer_advanced, L"HideFileExt", 1, true));
+            break;
+        case 2:
+            show(console, L"Hidden files", set_explorer_value(explorer_advanced, L"Hidden", 1, true));
+            break;
+        case 3:
+            show(console, L"Hidden files", set_explorer_value(explorer_advanced, L"Hidden", 2, true));
+            break;
+        case 4:
+            show(console, L"Compact mode", set_explorer_value(explorer_advanced, L"UseCompactMode", 1, true));
+            break;
+        case 5:
+            show(console, L"Compact mode", set_explorer_value(explorer_advanced, L"UseCompactMode", 0, true));
+            break;
+        case 6:
+            show(console, L"Recent files", set_explorer_value(explorer_advanced, L"Start_TrackDocs", 1, false));
+            break;
+        case 7:
+            show(console, L"Recent files", set_explorer_value(explorer_advanced, L"Start_TrackDocs", 0, false));
+            break;
+        case 8: {
+            const wchar_t* key = L"Software\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\\InprocServer32";
+            if (!registry::set_string(HKEY_CURRENT_USER, key, L"", L"")) {
+                show(console, L"Context menu", Outcome::failure(L"Cannot enable the classic menu"));
+                break;
+            }
+            show(console, L"Context menu", restart_explorer());
+            break;
+        }
+        case 9: {
+            const wchar_t* key = L"Software\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\\InprocServer32";
+            const wchar_t* parent = L"Software\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}";
+            registry::remove_key(HKEY_CURRENT_USER, key);
+            registry::remove_key(HKEY_CURRENT_USER, parent);
+            show(console, L"Context menu", restart_explorer());
+            break;
+        }
+        default:
+            break;
+    }
+}
+
+void choose_taskbar_extras(Console& console) {
+    const std::vector<ui::MenuEntry> entries = {
+        {L"Show task view", L"Task view button", true},
+        {L"Hide task view", L"Hide the button", true},
+        {L"Show chat", L"Chat button", true},
+        {L"Hide chat", L"Hide the button", true},
+        {L"Disable search highlights", L"Remove rotating search content", true},
+        {L"Enable search highlights", L"Restore rotating search content", true},
+    };
+    const int choice = ui::menu(console, L"TASKBAR EXTRAS", entries);
+    if (choice < 0) {
+        return;
+    }
+    switch (choice) {
+        case 0:
+            show(console, L"Task view", set_explorer_value(explorer_advanced, L"ShowTaskViewButton", 1, true));
+            break;
+        case 1:
+            show(console, L"Task view", set_explorer_value(explorer_advanced, L"ShowTaskViewButton", 0, true));
+            break;
+        case 2:
+            show(console, L"Chat", set_explorer_value(explorer_advanced, L"TaskbarMn", 1, true));
+            break;
+        case 3:
+            show(console, L"Chat", set_explorer_value(explorer_advanced, L"TaskbarMn", 0, true));
+            break;
+        case 4:
+            show(console, L"Search highlights",
+                 set_explorer_value(explorer_advanced, L"EnableDynamicContentInWSB", 0, true));
+            break;
+        case 5:
+            show(console, L"Search highlights",
+                 set_explorer_value(explorer_advanced, L"EnableDynamicContentInWSB", 1, true));
+            break;
+        default:
+            break;
+    }
+}
+
+void choose_visual_effects(Console& console) {
+    const std::vector<ui::MenuEntry> entries = {
+        {L"Enable animations", L"Window and menu animations", true},
+        {L"Disable animations", L"Faster interface", true},
+        {L"Menu delay 0 ms", L"Instant menus", true},
+        {L"Menu delay 400 ms", L"Default delay", true},
+        {L"Enable font smoothing", L"ClearType smoothing", true},
+        {L"Disable font smoothing", L"Sharp text", true},
+    };
+    const int choice = ui::menu(console, L"VISUAL EFFECTS", entries);
+    if (choice < 0) {
+        return;
+    }
+    switch (choice) {
+        case 0:
+            show(console, L"Animations",
+                 set_string_value(L"Control Panel\\Desktop\\WindowMetrics", L"MinAnimate", L"1", true));
+            break;
+        case 1:
+            show(console, L"Animations",
+                 set_string_value(L"Control Panel\\Desktop\\WindowMetrics", L"MinAnimate", L"0", true));
+            break;
+        case 2:
+            show(console, L"Menu delay", set_string_value(L"Control Panel\\Desktop", L"MenuShowDelay", L"0", true));
+            break;
+        case 3:
+            show(console, L"Menu delay",
+                 set_string_value(L"Control Panel\\Desktop", L"MenuShowDelay", L"400", true));
+            break;
+        case 4:
+            show(console, L"Font smoothing",
+                 set_string_value(L"Control Panel\\Desktop", L"FontSmoothing", L"2", true));
+            break;
+        case 5:
+            show(console, L"Font smoothing",
+                 set_string_value(L"Control Panel\\Desktop", L"FontSmoothing", L"0", true));
+            break;
+        default:
+            break;
+    }
+}
+
+void choose_palette(Console& console) {
+    const std::vector<ui::MenuEntry> entries = {
+        {L"Pastel", L"Pink, lavender and mint", true},
+        {L"Cyber", L"Cyan, magenta and lime", true},
+        {L"Mono", L"White and gray", true},
+        {L"Warm", L"Amber, rose and cream", true},
+    };
+    const int choice = ui::menu(console, L"APPLICATION PALETTE", entries);
+    if (choice < 0) {
+        return;
+    }
+    set_palette(static_cast<Palette>(choice));
+    registry::set_dword(HKEY_CURRENT_USER, L"Software\\Baseline", L"Palette", static_cast<DWORD>(choice));
+    ui::success(console, L"Palette applied");
+    log(Level::success, L"Application palette changed");
+    ui::pause(console);
+}
+
+void reset_interface(Console& console) {
+    if (!ui::triple_confirm(console, L"RESET INTERFACE",
+                            {L"Taskbar, Explorer and visual settings return to Windows defaults.",
+                             L"Explorer will restart and open windows will close.",
+                             L"You are responsible for the changes you approve."})) {
+        return;
+    }
+    registry::set_dword(HKEY_CURRENT_USER, personalize, L"AppsUseLightTheme", 1);
+    registry::set_dword(HKEY_CURRENT_USER, personalize, L"SystemUsesLightTheme", 1);
+    registry::set_dword(HKEY_CURRENT_USER, personalize, L"EnableTransparency", 1);
+    registry::set_dword(HKEY_CURRENT_USER, personalize, L"ColorPrevalence", 0);
+    registry::set_dword(HKEY_CURRENT_USER, explorer_advanced, L"TaskbarSi", 1);
+    registry::set_dword(HKEY_CURRENT_USER, explorer_advanced, L"TaskbarAl", 1);
+    registry::set_dword(HKEY_CURRENT_USER, explorer_advanced, L"TaskbarGlomLevel", 0);
+    registry::set_dword(HKEY_CURRENT_USER, explorer_advanced, L"SearchboxTaskbarMode", 1);
+    registry::set_dword(HKEY_CURRENT_USER, explorer_advanced, L"ShowSecondsInSystemClock", 0);
+    registry::set_dword(HKEY_CURRENT_USER, explorer_advanced, L"TaskbarDa", 1);
+    registry::set_dword(HKEY_CURRENT_USER, explorer_advanced, L"TaskbarMn", 0);
+    registry::set_dword(HKEY_CURRENT_USER, explorer_advanced, L"ShowTaskViewButton", 1);
+    registry::set_dword(HKEY_CURRENT_USER, explorer_advanced, L"HideFileExt", 1);
+    registry::set_dword(HKEY_CURRENT_USER, explorer_advanced, L"Hidden", 2);
+    registry::set_dword(HKEY_CURRENT_USER, explorer_advanced, L"UseCompactMode", 0);
+    registry::set_dword(HKEY_CURRENT_USER, explorer_advanced, L"Start_TrackDocs", 1);
+    registry::set_string(HKEY_CURRENT_USER, L"Control Panel\\Desktop\\WindowMetrics", L"MinAnimate", L"1");
+    registry::set_string(HKEY_CURRENT_USER, L"Control Panel\\Desktop", L"MenuShowDelay", L"400");
+    registry::set_string(HKEY_CURRENT_USER, L"Control Panel\\Desktop", L"FontSmoothing", L"2");
+    registry::remove_key(HKEY_CURRENT_USER,
+                         L"Software\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\\InprocServer32");
+    registry::remove_key(HKEY_CURRENT_USER,
+                         L"Software\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}");
+    set_palette(Palette::pastel);
+    registry::set_dword(HKEY_CURRENT_USER, L"Software\\Baseline", L"Palette", 0);
+    show(console, L"Interface reset", restart_explorer());
+}
+
 void interface(Console& console) {
     while (true) {
         const std::vector<ui::MenuEntry> entries = {
@@ -246,6 +455,11 @@ void interface(Console& console) {
             {L"Combine taskbar buttons", L"Always, when full, never", true},
             {L"Widgets button", L"Show or hide the widgets button", true},
             {L"Wallpaper", L"Set a wallpaper from a file path", true},
+            {L"Explorer details", L"Extensions, hidden files, compact mode, menu", true},
+            {L"Taskbar extras", L"Task view, chat, search highlights", true},
+            {L"Visual effects", L"Animations, menu delay, font smoothing", true},
+            {L"Application palette", L"Pastel, cyber, mono or warm", true},
+            {L"Reset interface", L"Restore Windows defaults", true},
             {L"Restart Explorer", L"Apply taskbar changes immediately", true},
         };
         const int choice = ui::menu(console, L"INTERFACE", entries);
@@ -284,9 +498,24 @@ void interface(Console& console) {
                 widgets_button(console);
                 break;
             case 10:
-                wallpaper(console);
+                choose_explorer(console);
                 break;
             case 11:
+                choose_taskbar_extras(console);
+                break;
+            case 12:
+                choose_visual_effects(console);
+                break;
+            case 13:
+                choose_palette(console);
+                break;
+            case 14:
+                reset_interface(console);
+                break;
+            case 15:
+                wallpaper(console);
+                break;
+            case 16:
                 show(console, L"Explorer", restart_explorer());
                 break;
             default:

@@ -10,7 +10,7 @@
 namespace baseline::modules {
 
 void run_toggles(Console& console, std::wstring_view title, std::wstring_view intro,
-                 const std::vector<Toggle>& toggles) {
+                 const std::vector<Toggle>& toggles, bool dangerous) {
     std::vector<ui::MenuEntry> entries;
     entries.reserve(toggles.size());
     for (const auto& toggle : toggles) {
@@ -29,6 +29,17 @@ void run_toggles(Console& console, std::wstring_view title, std::wstring_view in
     const bool any_selected = std::any_of(selected.begin(), selected.end(), [](bool value) { return value; });
     if (!any_selected) {
         return;
+    }
+
+    if (dangerous) {
+        const std::vector<std::wstring> warnings = {
+            L"This batch changes system services, policies or installed applications.",
+            L"A restore point will be offered next.",
+            L"You are responsible for the changes you approve.",
+        };
+        if (!ui::triple_confirm(console, L"DANGEROUS CHANGE", warnings)) {
+            return;
+        }
     }
 
     console.clear();
