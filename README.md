@@ -120,7 +120,7 @@ src/ui           shared terminal widgets
 resources        manifest, icon and version information
 cmake            toolchain files
 docs             architecture, building, usage, security, status, disclaimer
-scripts          build, verify and package helpers
+scripts          build, verify, package and catalog download helpers
 dist             release binary
 ```
 

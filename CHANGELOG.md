@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.9.4
+
+- Steam uses the Fastly CDN installer URL.
+- Telegram follows the current `td-setup-win-x64` release asset naming.
+- Added `scripts/download-catalog.py` to fetch every catalog installer with a manifest of sizes and SHA-256
+  hashes.
+- Catalog installers are downloaded outside the repository and are not committed.
+
 ## 1.9.3
 
 - Downloads now use only components included with Windows: `curl.exe` when present, then PowerShell

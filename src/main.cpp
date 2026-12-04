@@ -87,7 +87,7 @@ int main(int argc, char** argv) {
             }
             if (flag == "--version") {
                 baseline::Console console;
-                console.line(L"Baseline 1.9.3 by daqn4809");
+                console.line(L"Baseline 1.9.4 by daqn4809");
                 return 0;
             }
         }

@@ -86,6 +86,18 @@ wine dist/baseline.exe --download-test https://www.example.com
 The command uses the same built-in Windows download chain as the download screens: `curl.exe` when
 available, then PowerShell WebClient, BITS, `certutil` and WinHTTP COM.
 
+## Catalog installers
+
+```bash
+python3 scripts/download-catalog.py --output ../baseline-installers
+```
+
+The script resolves GitHub Releases, official URLs and vendor index pages, downloads each catalog installer
+and writes `manifest.csv` with the URL, byte size and SHA-256 hash. The directory is intentionally outside
+the repository. Use `--force` to redownload existing files.
+
+The complete set is about 1.6 GB. Installers remain under their own licenses and are not committed.
+
 ## Packaging
 
 ```bash

@@ -28,12 +28,12 @@ struct Package {
 
 const std::vector<Package> catalog = {
     {L"Valve.Steam", L"Steam", L"Game platform",
-     L"https://cdn.akamai.steamstatic.com/client/installer/SteamSetup.exe", L"SteamSetup.exe", L"", L"", L""},
+     L"https://cdn.fastly.steamstatic.com/client/installer/SteamSetup.exe", L"SteamSetup.exe", L"", L"", L""},
     {L"Discord.Discord", L"Discord", L"Voice and text chat",
      L"https://discord.com/api/downloads/distributions/app/installers/latest?channel=stable&platform=win&arch=x64",
      L"DiscordSetup.exe", L"", L"", L""},
     {L"Telegram.TelegramDesktop", L"Telegram", L"Messenger", L"", L"TelegramSetup.exe",
-     L"telegramdesktop/tdesktop", L"tsetup", L""},
+     L"telegramdesktop/tdesktop", L"setup-win-x64", L""},
     {L"7zip.7zip", L"7-Zip", L"Archive manager", L"", L"7zip-x64.exe", L"ip7z/7zip", L"-x64.exe", L""},
     {L"RARLab.WinRAR", L"WinRAR", L"Archive manager",
      L"index:https://www.win-rar.com/download.html", L"WinRARSetup.exe", L"", L"winrar-x64-", L""},
