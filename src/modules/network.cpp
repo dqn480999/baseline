@@ -53,6 +53,7 @@ void install_zapret(Console& console) {
 
     const wchar_t* script = LR"(
 $ErrorActionPreference = 'Stop'
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $api = 'https://api.github.com/repos/Flowseal/zapret-discord-youtube/releases/latest'
 $release = Invoke-RestMethod -Uri $api -Headers @{ 'User-Agent' = 'Baseline' }
 $asset = $release.assets | Where-Object { $_.name -like '*.zip' } | Select-Object -First 1

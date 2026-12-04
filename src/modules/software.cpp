@@ -4,6 +4,7 @@
 #include <vector>
 
 #include "core/log.hpp"
+#include "core/paths.hpp"
 #include "core/process.hpp"
 #include "core/text.hpp"
 #include "ui/widgets.hpp"
@@ -124,6 +125,7 @@ void download_browser(Console& console, const wchar_t* url, const wchar_t* filen
     ui::heading(console, L"BROWSER DOWNLOAD");
     console.line(L"  Downloading: " + std::wstring(label));
     std::wstring script = L"$ErrorActionPreference = 'Stop'\r\n";
+    script += L"[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12\r\n";
     script += L"$out = Join-Path $env:USERPROFILE 'Downloads\\";
     script += filename;
     script += L"'\r\n";
@@ -174,7 +176,7 @@ void browsers(Console& console) {
                                  L"ChromeStandaloneSetup64.exe", L"Chrome");
                 break;
             case 4:
-                run(L"explorer.exe \"%USERPROFILE%\\Downloads\"", false);
+                run(L"explorer.exe \"" + paths::downloads_dir().wstring() + L"\"", false);
                 break;
             default:
                 break;

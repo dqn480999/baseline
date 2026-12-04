@@ -14,6 +14,8 @@ for Windows from Linux with a MinGW-w64 toolchain.
 - Debloat and privacy: bundled applications, additional consumer apps, OneDrive, Xbox components, telemetry
   services and scheduled tasks, consumer features, advertising identifiers, suggestions, Copilot, Cortana,
   activity history, Start web results, widgets, feedback prompts.
+- Deep cleanup: administrator-level services, scheduled tasks, optional features, background apps, Recall,
+  Delivery Optimization peer uploads and Edge extras that are not exposed in the settings interface.
 - Performance and gaming: power plan, Game Mode, GPU scheduling, Game DVR, startup delay, scheduling
   priority, transparency, hibernation.
 - Software: a curated winget catalog, browser installation and direct download for Firefox and Chrome,

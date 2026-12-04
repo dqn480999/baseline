@@ -139,6 +139,14 @@ foreach ($package in Get-AppxPackage -AllUsers) {
         }
     }
 }
+foreach ($package in Get-AppxProvisionedPackage -Online) {
+    foreach ($pattern in $patterns) {
+        if ($package.DisplayName -like $pattern) {
+            Remove-AppxProvisionedPackage -Online -PackageName $package.PackageName -ErrorAction SilentlyContinue
+            break
+        }
+    }
+}
 "Removed packages: $removed"
 )";
     const ProcessResult result = run_powershell(script);
@@ -164,6 +172,14 @@ foreach ($package in Get-AppxPackage -AllUsers) {
         if ($package.Name -like $pattern) {
             Remove-AppxPackage -Package $package.PackageFullName -AllUsers -ErrorAction SilentlyContinue
             $removed++
+            break
+        }
+    }
+}
+foreach ($package in Get-AppxProvisionedPackage -Online) {
+    foreach ($pattern in $patterns) {
+        if ($package.DisplayName -like $pattern) {
+            Remove-AppxProvisionedPackage -Online -PackageName $package.PackageName -ErrorAction SilentlyContinue
             break
         }
     }
@@ -381,12 +397,12 @@ Outcome disable_feedback() {
 }
 
 void debloat(Console& console) {
-    const std::vector<Toggle> toggles = {
+    const std::vector<Toggle> applications = {
         {L"Remove bundled applications",
-         L"Consumer apps, games and promotions",
+         L"News, Weather, Solitaire, Office Hub, Skype, Teams and similar",
          [] { return remove_bundled_apps(); }},
         {L"Remove additional consumer apps",
-         L"3D Viewer, Print 3D, Wallet, Copilot, Todos",
+         L"3D Viewer, Print 3D, Wallet, Copilot, Todos, Outlook",
          [] { return remove_extra_apps(); }},
         {L"Remove OneDrive",
          L"Uninstall and remove the startup entry",
@@ -394,6 +410,9 @@ void debloat(Console& console) {
         {L"Remove Xbox components",
          L"May affect Game Pass",
          [] { return remove_xbox(); }},
+    };
+
+    const std::vector<Toggle> telemetry = {
         {L"Disable telemetry services",
          L"DiagTrack and push notifications",
          [] { return disable_telemetry_services(); }},
@@ -409,6 +428,9 @@ void debloat(Console& console) {
         {L"Disable ads and suggestions",
          L"Start menu, lock screen, settings",
          [] { return disable_ads_and_suggestions(); }},
+    };
+
+    const std::vector<Toggle> privacy = {
         {L"Disable Copilot",
          L"Windows Copilot integration",
          [] { return disable_copilot(); }},
@@ -428,8 +450,34 @@ void debloat(Console& console) {
          L"Windows feedback requests",
          [] { return disable_feedback(); }},
     };
-    run_toggles(console, L"DEBLOAT AND PRIVACY",
-                L"Select the changes to apply. Nothing runs until you press Enter.", toggles);
+
+    while (true) {
+        const std::vector<ui::MenuEntry> entries = {
+            {L"Applications", L"Bundled and consumer packages", true},
+            {L"Telemetry and ads", L"Diagnostics, tasks, suggestions", true},
+            {L"Privacy and content", L"Copilot, Cortana, activity, widgets", true},
+        };
+        const int choice = ui::menu(console, L"DEBLOAT AND PRIVACY", entries);
+        if (choice < 0) {
+            return;
+        }
+        switch (choice) {
+            case 0:
+                run_toggles(console, L"DEBLOAT: APPLICATIONS",
+                            L"Select the packages to remove. Nothing runs until you press Enter.", applications);
+                break;
+            case 1:
+                run_toggles(console, L"DEBLOAT: TELEMETRY AND ADS",
+                            L"Select the policy changes to apply.", telemetry);
+                break;
+            case 2:
+                run_toggles(console, L"DEBLOAT: PRIVACY AND CONTENT",
+                            L"Select the privacy changes to apply.", privacy);
+                break;
+            default:
+                break;
+        }
+    }
 }
 
 }

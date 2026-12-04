@@ -26,6 +26,7 @@ struct Option {
 const Option options[] = {
     {L'q', L"Quick setup", L"Recommended privacy and performance baseline"},
     {L'd', L"Debloat and privacy", L"Applications, telemetry, suggestions"},
+    {L'c', L"Deep cleanup", L"Services, tasks and features hidden from settings"},
     {L'p', L"Performance and gaming", L"Power, GPU scheduling, Game Mode"},
     {L's', L"Software", L"Install applications with winget"},
     {L'n', L"Network", L"Zapret for Discord and YouTube"},
@@ -46,27 +47,30 @@ void dispatch(Console& console, int id) {
             modules::debloat(console);
             break;
         case 2:
-            modules::performance(console);
+            modules::deep_cleanup(console);
             break;
         case 3:
-            modules::software(console);
+            modules::performance(console);
             break;
         case 4:
-            modules::network(console);
+            modules::software(console);
             break;
         case 5:
-            modules::guard(console);
+            modules::network(console);
             break;
         case 6:
-            modules::tools(console);
+            modules::guard(console);
             break;
         case 7:
-            modules::diagnostics(console);
+            modules::tools(console);
             break;
         case 8:
-            modules::restore(console);
+            modules::diagnostics(console);
             break;
         case 9:
+            modules::restore(console);
+            break;
+        case 10:
             baseline::run(L"explorer.exe \"" + paths::logs_dir().wstring() + L"\"", false);
             break;
         default:

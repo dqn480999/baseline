@@ -106,14 +106,14 @@ std::vector<std::wstring> lines(std::string_view value) {
     std::string current;
     for (const char character : value) {
         if (character == '\n') {
-            result.push_back(trim(from_ansi(current)));
+            result.push_back(trim(from_utf8(current)));
             current.clear();
         } else if (character != '\r') {
             current.push_back(character);
         }
     }
     if (!current.empty()) {
-        result.push_back(trim(from_ansi(current)));
+        result.push_back(trim(from_utf8(current)));
     }
     return result;
 }

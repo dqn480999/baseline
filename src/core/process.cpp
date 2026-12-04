@@ -24,9 +24,38 @@ std::string drain_pipe(HANDLE pipe) {
     return data;
 }
 
+bool valid_utf8(std::string_view value) {
+    std::size_t index = 0;
+    while (index < value.size()) {
+        const unsigned char byte = static_cast<unsigned char>(value[index]);
+        std::size_t length = 0;
+        if (byte < 0x80) {
+            length = 1;
+        } else if ((byte & 0xE0) == 0xC0) {
+            length = 2;
+        } else if ((byte & 0xF0) == 0xE0) {
+            length = 3;
+        } else if ((byte & 0xF8) == 0xF0) {
+            length = 4;
+        } else {
+            return false;
+        }
+        if (index + length > value.size()) {
+            return false;
+        }
+        for (std::size_t offset = 1; offset < length; ++offset) {
+            if ((static_cast<unsigned char>(value[index + offset]) & 0xC0) != 0x80) {
+                return false;
+            }
+        }
+        index += length;
+    }
+    return true;
+}
+
 std::string decode_console(const std::string& value) {
-    if (value.empty()) {
-        return {};
+    if (value.empty() || valid_utf8(value)) {
+        return value;
     }
     const int size = MultiByteToWideChar(CP_OEMCP, 0, value.data(), static_cast<int>(value.size()), nullptr, 0);
     if (size <= 0) {

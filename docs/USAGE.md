@@ -26,13 +26,17 @@ Applies a curated subset of the other modules in one confirmed pass:
 7. Enables hardware accelerated GPU scheduling.
 8. Selects the high performance power plan.
 9. Removes the Explorer startup delay.
+10. Disables compatibility and CEIP scheduled tasks.
+11. Disables AI data analysis, background applications, lock screen spotlight and Delivery Optimization
+    peer uploads.
 
 Bundled applications are not removed and no software is installed by Quick setup. A restart is required for
 GPU scheduling and some policy changes.
 
 ## Debloat and privacy
 
-Each item is independent and selected explicitly.
+The module is divided into Applications, Telemetry and ads, and Privacy and content. Each item is
+independent and selected explicitly.
 
 | Item | Effect |
 | --- | --- |
@@ -54,6 +58,37 @@ Each item is independent and selected explicitly.
 
 The bundled application list covers consumer titles such as News, Weather, Solitaire, Office Hub, Skype,
 Teams, Clipchamp and similar packages. Xbox components are intentionally preserved.
+
+## Deep cleanup
+
+Deep cleanup groups administrator-level changes that the normal settings interface does not expose.
+
+Telemetry and reporting:
+
+- Disable telemetry services: DiagTrack and dmwappushservice.
+- Disable telemetry tasks: compatibility appraiser, CEIP, feedback and error queues.
+- Disable error reporting: WerSvc and the Windows Error Reporting policy.
+- Disable legacy services: Remote Registry, Fax, Retail Demo and Maps Broker.
+- Disable Delivery Optimization uploads: stop peer-to-peer update sharing.
+
+Services and features:
+
+- Disable Xbox services: may affect Game Pass and Xbox features.
+- Disable Search indexing: Start menu and file search become slower.
+- Disable SysMain: prefetching, optional on SSDs.
+- Disable optional features: Fax, Work Folders, XPS, Internet Printing, PowerShell 2.0, Media Player, SMB1.
+
+Privacy and content:
+
+- Disable background apps.
+- Disable Copilot and Recall.
+- Disable tips and ads, including lock screen spotlight and sync notifications.
+- Disable setting synchronization and cloud content.
+- Remove OneDrive.
+- Disable Edge sidebar, shopping and recommendations.
+
+Windows Defender, the firewall and Windows Update are intentionally not disabled. They are security and
+maintenance components, not consumer bloat.
 
 ## Performance and gaming
 
@@ -108,9 +143,9 @@ The guard targets known unwanted software, with 360 Total Security as the defaul
   unwanted software at every sign in.
 - Remove startup guard deletes that task.
 
-Blocking is system-wide and reversible. Use Unblock executables if a legitimate program is affected.
-The `--guard` flag performs the same removal and blocking without the interface and is intended for the
-scheduled task.
+Blocking is system-wide and reversible. Use Unblock executables if a legitimate program is affected. Remove
+the startup guard first, otherwise the logon task re-applies the blocks at the next sign in. The `--guard`
+flag performs the same removal and blocking without the interface and is intended for the scheduled task.
 
 ## Browsers
 

@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.4.0
+
+- New deep cleanup module with three categories: telemetry and reporting, services and features, privacy
+  and content.
+- Debloat and privacy split into Applications, Telemetry and ads, and Privacy and content screens so every
+  entry has a numeric shortcut.
+- Quick setup extended with telemetry tasks, AI data analysis, background applications, lock screen
+  spotlight and Delivery Optimization.
+- Fixed UTF-8 decoding of captured process and PowerShell output.
+- Fixed the Downloads folder path expansion in the browser screen.
+- Added TLS 1.2 for Zapret and browser downloads.
+- Provisioned package removal for the additional consumer and Xbox lists.
+- Moved Windows Defender, firewall and Windows Update out of scope by design.
+
 ## 1.3.0
 
 - Optional startup guard: a logon scheduled task re-applies executable blocks and removes detected

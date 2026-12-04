@@ -44,6 +44,10 @@ std::filesystem::path zapret_dir() {
     return data_dir() / L"zapret";
 }
 
+std::filesystem::path downloads_dir() {
+    return environment_path(L"USERPROFILE", L"C:\\Users\\Public") / L"Downloads";
+}
+
 void ensure() {
     std::error_code error;
     std::filesystem::create_directories(logs_dir(), error);

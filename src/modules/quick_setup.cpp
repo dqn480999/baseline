@@ -160,6 +160,45 @@ Checkpoint-Computer -Description 'Baseline Quick Setup' -RestorePointType 'MODIF
         return ok ? Outcome::success(L"applied") : Outcome::failure(L"not applied");
     });
 
+    step(console, L"Disabling telemetry tasks", [] {
+        const wchar_t* script = LR"(
+$tasks = @(
+    '\Microsoft\Windows\Application Experience\Microsoft Compatibility Appraiser',
+    '\Microsoft\Windows\Application Experience\ProgramDataUpdater',
+    '\Microsoft\Windows\Customer Experience Improvement Program\Consolidator',
+    '\Microsoft\Windows\Customer Experience Improvement Program\UsbCeip'
+)
+foreach ($task in $tasks) { schtasks /Change /TN $task /Disable | Out-Null }
+)";
+        const ProcessResult result = run_powershell(script);
+        return result.ok() ? Outcome::success(L"applied") : Outcome::failure(L"not applied");
+    });
+
+    step(console, L"Disabling AI, background apps and ads", [] {
+        return registry_batch({
+            [] {
+                return registry::set_dword(HKEY_LOCAL_MACHINE,
+                                           L"SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI",
+                                           L"DisableAIDataAnalysis", 1);
+            },
+            [] {
+                return registry::set_dword(HKEY_CURRENT_USER,
+                                           L"Software\\Microsoft\\Windows\\CurrentVersion\\BackgroundAccessApplications",
+                                           L"GlobalUserDisabled", 1);
+            },
+            [] {
+                return registry::set_dword(HKEY_CURRENT_USER,
+                                           L"Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+                                           L"SoftLandingEnabled", 0);
+            },
+            [] {
+                return registry::set_dword(HKEY_LOCAL_MACHINE,
+                                           L"SOFTWARE\\Policies\\Microsoft\\Windows\\DeliveryOptimization",
+                                           L"DODownloadMode", 0);
+            },
+        });
+    });
+
     ui::footer(console, L"Quick setup finished. Restart to apply every change.");
     ui::pause(console);
 }
