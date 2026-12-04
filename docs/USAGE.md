@@ -40,7 +40,7 @@ Applies a curated subset of the other modules in one confirmed pass:
 8. Selects the high performance power plan.
 9. Removes the Explorer startup delay.
 10. Disables compatibility and CEIP scheduled tasks.
-11. Disables AI data analysis, background applications, lock screen spotlight and Delivery Optimization
+11. Disables Recall data analysis, background applications, lock screen spotlight and Delivery Optimization
     peer uploads.
 
 Bundled applications are not removed and no software is installed by Quick setup. A restart is required for

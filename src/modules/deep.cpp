@@ -388,7 +388,7 @@ void deep_cleanup(Console& console) {
          L"Background access for packaged applications",
          [] { return disable_background_apps(); }},
         {L"Disable Copilot and Recall",
-         L"AI data analysis and Windows Copilot",
+         L"Recall data analysis and Windows Copilot",
          [] { return disable_copilot_recall(); }},
         {L"Disable tips and ads",
          L"Lock screen spotlight, suggestions and sync notifications",

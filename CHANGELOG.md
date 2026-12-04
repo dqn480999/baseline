@@ -101,7 +101,7 @@
   and content.
 - Debloat and privacy split into Applications, Telemetry and ads, and Privacy and content screens so every
   entry has a numeric shortcut.
-- Quick setup extended with telemetry tasks, AI data analysis, background applications, lock screen
+- Quick setup extended with telemetry tasks, Recall data analysis, background applications, lock screen
   spotlight and Delivery Optimization.
 - Fixed UTF-8 decoding of captured process and PowerShell output.
 - Fixed the Downloads folder path expansion in the browser screen.

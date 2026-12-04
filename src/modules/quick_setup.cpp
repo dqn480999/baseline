@@ -177,7 +177,7 @@ foreach ($task in $tasks) { schtasks /Change /TN $task /Disable | Out-Null }
         return result.ok() ? Outcome::success(L"applied") : Outcome::failure(L"not applied");
     });
 
-    step(console, L"Disabling AI, background apps and ads", [] {
+    step(console, L"Disabling Recall, background apps and ads", [] {
         return registry_batch({
             [] {
                 return registry::set_dword(HKEY_LOCAL_MACHINE,

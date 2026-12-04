@@ -435,7 +435,7 @@ void debloat(Console& console) {
          L"Windows Copilot integration",
          [] { return disable_copilot(); }},
         {L"Disable Cortana",
-         L"Voice assistant policy",
+         L"Cortana voice policy",
          [] { return disable_cortana(); }},
         {L"Disable activity history",
          L"Timeline and cloud activity",
