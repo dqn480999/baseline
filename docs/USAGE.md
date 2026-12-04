@@ -178,6 +178,23 @@ The tools screen provides direct access to the system without hiding it behind a
 - CPU details prints the CPUID vendor, brand, family, model, stepping, SSE2/AVX/AVX2/AES/FMA/BMI flags and a
   measured TSC frequency.
 
+## Health check
+
+Health check runs read-only tests and produces a score from 0 to 100. Each result has a status, a short
+message, optional details and a duration.
+
+- System: Windows build, memory pressure, uptime, pending reboot, Secure Boot, critical services, time
+  synchronization and recent system errors.
+- Security: Defender, firewall, UAC, Remote Desktop, SmartScreen and the hosts file.
+- Storage: free space, SMART health, read and write roundtrip, long path support, TRIM, dirty bit and
+  temporary files.
+- Network: public ping, DNS resolution, HTTPS request, active adapters and listening sockets.
+- Processes: process count and known unwanted software.
+- Hygiene: startup entries and Recycle Bin size.
+
+Run all checks or one group. Export the last result as text, JSON or HTML. Reports are written to
+`%ProgramData%\Baseline\reports`.
+
 ## Diagnostics and repair
 
 - System audit prints the machine snapshot, license state, pending reboot and fixed disks.

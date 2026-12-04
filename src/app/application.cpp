@@ -31,6 +31,7 @@ const Option options[] = {
     {L's', L"Software", L"Install applications with winget"},
     {L'n', L"Network", L"Zapret for Discord and YouTube"},
     {L'g', L"Unwanted software guard", L"Block and remove unwanted software"},
+    {L'h', L"Health check", L"System, security, storage and network tests"},
     {L't', L"System tools", L"PowerShell, registry, services, diagnostics"},
     {L'i', L"Diagnostics and repair", L"Audit, report, system checks"},
     {L'r', L"System restore", L"Create and list restore points"},
@@ -62,15 +63,18 @@ void dispatch(Console& console, int id) {
             modules::guard(console);
             break;
         case 7:
-            modules::tools(console);
+            modules::health_check(console);
             break;
         case 8:
-            modules::diagnostics(console);
+            modules::tools(console);
             break;
         case 9:
-            modules::restore(console);
+            modules::diagnostics(console);
             break;
         case 10:
+            modules::restore(console);
+            break;
+        case 11:
             baseline::run(L"explorer.exe \"" + paths::logs_dir().wstring() + L"\"", false);
             break;
         default:

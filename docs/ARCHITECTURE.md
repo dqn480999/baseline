@@ -7,9 +7,10 @@ direction: modules depend on core and ui, the application depends on modules, an
 API only.
 
 ```
-app        Application, consent, main menu
-modules    Feature modules
-ui         Terminal widgets
+app          Application, consent, main menu
+modules      Feature modules
+diagnostics  Health checks and reports
+ui           Terminal widgets
 core       Console, paths, process, registry, service, system, text, logging
 ```
 
@@ -75,6 +76,7 @@ actions, runs them sequentially, prints a result line per action and returns a s
 | `tools` | Opens standard system tools and prints an environment check |
 | `guard` | Detects and blocks known unwanted software and enables PUA and SmartScreen protection |
 | `deep` | Administrator-level services, tasks, optional features and policy changes |
+| `health` | Read-only health checks and text, JSON and HTML reports |
 
 ## Self test
 

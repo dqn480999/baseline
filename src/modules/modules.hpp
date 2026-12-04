@@ -13,6 +13,7 @@ void restore(Console& console);
 void quick_setup(Console& console);
 void tools(Console& console);
 void guard(Console& console);
+void health_check(Console& console);
 void deep_cleanup(Console& console);
 int guard_silent();
 

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(baseline VERSION 1.6.0 LANGUAGES CXX RC)
+project(baseline VERSION 1.7.0 LANGUAGES CXX RC)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -19,6 +19,7 @@ add_executable(baseline
     src/core/crash.cpp
     src/core/log.cpp
     src/core/lowlevel.cpp
+    src/diagnostics/health.cpp
     src/core/paths.cpp
     src/core/process.cpp
     src/core/registry.cpp
@@ -37,6 +38,7 @@ add_executable(baseline
     src/modules/tools.cpp
     src/modules/guard.cpp
     src/modules/deep.cpp
+    src/modules/health.cpp
     resources/baseline.rc
 )
 

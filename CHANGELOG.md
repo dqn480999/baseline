@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.7.0
+
+- New health check module with 30 read-only tests across system, security, storage, network, processes
+  and hygiene.
+- Per-check status, message, detail and duration, with a health score from 0 to 100.
+- Health reports in text, JSON and HTML with a colored table.
+- Fixed wide `%s` formatting in file sizes and report names.
+- SmartScreen detection covers policy, AppHost and Explorer values.
+- Health group screen, report export and reports folder shortcut.
+- Author and pastel theme retained.
+
 ## 1.6.0
 
 - Arrow-key navigation for the main menu and the consent screen, with Enter to confirm and Escape to go
@@ -8,7 +19,7 @@
 - Low-level module: CPUID vendor, brand, family, model, stepping and feature flags, measured TSC frequency,
   and a `rep stosb` secure wipe through inline assembly.
 - CPU details screen in System tools.
-- Release binary is stripped and section-garbage-collected, reduced from about 16 MB to about 1.9 MB.
+- Release binary is stripped and section-garbage-collected, reduced from about 16 MB to about 2.0 MB.
 - Self test covers RDTSC, secure wipe and CPUID.
 - Author metadata set to daqn4809.
 

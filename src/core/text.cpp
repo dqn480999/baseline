@@ -71,9 +71,9 @@ std::wstring format_bytes(unsigned long long bytes) {
         value /= 1024.0;
         ++unit;
     }
-    wchar_t buffer[64]{};
-    swprintf(buffer, std::size(buffer), L"%.1f %s", value, units[unit]);
-    return buffer;
+    wchar_t number[32]{};
+    swprintf(number, std::size(number), L"%.1f", value);
+    return std::wstring(number) + L" " + units[unit];
 }
 
 std::wstring format_duration(unsigned long long milliseconds) {
