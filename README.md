@@ -31,14 +31,16 @@ for Windows from Linux with a MinGW-w64 toolchain.
 - System tools: elevated PowerShell and Command Prompt, Registry Editor, Services, Task Manager,
   Disk Management, System Properties, environment check.
 - Health check: 30 read-only tests for system, security, storage, network, processes and hygiene, with a
-  score and text, JSON and HTML reports.
+  score, text, JSON and HTML reports, and optional safe automatic fixes.
+- Interface: theme, transparency, accent color, taskbar position and size, alignment, clock seconds,
+  search box, button grouping, widgets button, wallpaper and Explorer restart.
 - Diagnostics and repair: system audit, text and JSON report export, `sfc /verifyonly`, `chkdsk /scan`,
   log access.
 - Batch changes offer a restore point before they run.
 - `--self-test` validates string conversion, paths, file and registry access, command discovery, large
   output capture, RDTSC, secure wipe and CPUID.
 - Low-level CPU details through CPUID, RDTSC and inline assembly, available in System tools.
-- Release binary is stripped and section-garbage-collected, about 2.0 MB.
+- Release binary is stripped and section-garbage-collected, about 2.1 MB.
 - System restore: create and list restore points, open System Protection settings.
 
 ## Safety

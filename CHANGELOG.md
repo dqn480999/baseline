@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.8.0
+
+- Health check can apply safe automatic fixes for detected issues: long paths, TRIM, SmartScreen,
+  firewall, UAC, time synchronization, critical services, temporary files and Recycle Bin.
+- Optional re-run after fixes.
+- New Interface module: dark or light theme, transparency, accent color, taskbar position on Windows 10,
+  taskbar size, Windows 11 alignment, clock seconds, search box, button grouping, widgets button, wallpaper
+  and Explorer restart.
+- Version bumped to 1.8.0.
+
 ## 1.7.0
 
 - New health check module with 30 read-only tests across system, security, storage, network, processes

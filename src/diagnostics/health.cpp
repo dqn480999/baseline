@@ -777,6 +777,122 @@ Report run(Console& console, const std::vector<std::wstring>& groups) {
     return report;
 }
 
+
+std::vector<Fix> build_fixes(const Report& report) {
+    const auto needs = [&report](const wchar_t* name) {
+        for (const auto& result : report.results) {
+            if (result.name == name && (result.status == Status::warn || result.status == Status::fail)) {
+                return true;
+            }
+        }
+        return false;
+    };
+
+    std::vector<Fix> fixes;
+    if (needs(L"Long path support")) {
+        fixes.push_back({L"Long path support", L"Enable LongPathsEnabled",
+                         [] {
+                             return registry::set_dword(HKEY_LOCAL_MACHINE,
+                                                        L"SYSTEM\\CurrentControlSet\\Control\\FileSystem",
+                                                        L"LongPathsEnabled", 1)
+                                        ? Outcome::success(L"Long path support enabled")
+                                        : Outcome::failure(L"Cannot enable long path support");
+                         }});
+    }
+    if (needs(L"TRIM")) {
+        fixes.push_back({L"TRIM", L"Enable TRIM for the system volume",
+                         [] {
+                             const ProcessResult result = baseline::run(L"fsutil behavior set DisableDeleteNotify 0", true);
+                             return result.ok() ? Outcome::success(L"TRIM enabled")
+                                                : Outcome::failure(L"Cannot enable TRIM");
+                         }});
+    }
+    if (needs(L"SmartScreen")) {
+        fixes.push_back({L"SmartScreen", L"Enforce SmartScreen policy",
+                         [] {
+                             const bool policy = registry::set_dword(
+                                 HKEY_LOCAL_MACHINE, L"SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+                                 L"EnableSmartScreen", 1);
+                             const bool apphost = registry::set_dword(
+                                 HKEY_CURRENT_USER,
+                                 L"Software\\Microsoft\\Windows\\CurrentVersion\\AppHost",
+                                 L"EnableWebContentEvaluation", 1);
+                             const bool level = registry::set_string(
+                                 HKEY_CURRENT_USER,
+                                 L"Software\\Microsoft\\Windows\\CurrentVersion\\Explorer",
+                                 L"SmartScreenEnabled", L"RequireAdmin");
+                             return policy && apphost && level
+                                        ? Outcome::success(L"SmartScreen enforced")
+                                        : Outcome::failure(L"Cannot enforce SmartScreen");
+                         }});
+    }
+    if (needs(L"Firewall")) {
+        fixes.push_back({L"Firewall", L"Enable all firewall profiles",
+                         [] {
+                             const ProcessResult result = run_powershell(
+                                 L"Set-NetFirewallProfile -All -Enabled True");
+                             return result.ok() ? Outcome::success(L"Firewall profiles enabled")
+                                                : Outcome::failure(L"Cannot enable firewall profiles");
+                         }});
+    }
+    if (needs(L"User Account Control")) {
+        fixes.push_back({L"User Account Control", L"Enable UAC, reboot required",
+                         [] {
+                             return registry::set_dword(
+                                        HKEY_LOCAL_MACHINE,
+                                        L"SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System",
+                                        L"EnableLUA", 1)
+                                        ? Outcome::success(L"UAC enabled, reboot required")
+                                        : Outcome::failure(L"Cannot enable UAC");
+                         }});
+    }
+    if (needs(L"Time synchronization")) {
+        fixes.push_back({L"Time synchronization", L"Set the time service to automatic and start it",
+                         [] {
+                             const bool automatic = service::set_start_type(L"w32time", SERVICE_AUTO_START).ok;
+                             const bool started = service::start(L"w32time").ok;
+                             return automatic && started
+                                        ? Outcome::success(L"Time synchronization enabled")
+                                        : Outcome::failure(L"Cannot enable time synchronization");
+                         }});
+    }
+    if (needs(L"Critical services")) {
+        fixes.push_back({L"Critical services", L"Start essential Windows services",
+                         [] {
+                             const wchar_t* names[] = {L"RpcSs", L"DcomLaunch", L"EventLog", L"BFE", L"mpssvc"};
+                             bool ok = true;
+                             for (const wchar_t* name : names) {
+                                 if (!service::exists(name)) {
+                                     continue;
+                                 }
+                                 ok = service::start(name).ok && ok;
+                             }
+                             return ok ? Outcome::success(L"Essential services started")
+                                       : Outcome::failure(L"Some services could not be started");
+                         }});
+    }
+    if (needs(L"Temporary files")) {
+        fixes.push_back({L"Temporary files", L"Delete files from the user TEMP folder",
+                         [] {
+                             const ProcessResult result = run_powershell(
+                                 L"$ErrorActionPreference='SilentlyContinue'; Get-ChildItem $env:TEMP -Force | "
+                                 L"Remove-Item -Recurse -Force -ErrorAction SilentlyContinue");
+                             return result.ok() ? Outcome::success(L"Temporary files removed")
+                                                : Outcome::failure(L"Temporary files could not be removed");
+                         }});
+    }
+    if (needs(L"Recycle Bin")) {
+        fixes.push_back({L"Recycle Bin", L"Empty the Recycle Bin",
+                         [] {
+                             const ProcessResult result = run_powershell(
+                                 L"Clear-RecycleBin -Force -ErrorAction SilentlyContinue");
+                             return result.ok() ? Outcome::success(L"Recycle Bin emptied")
+                                                : Outcome::failure(L"Recycle Bin could not be emptied");
+                         }});
+    }
+    return fixes;
+}
+
 void export_text(const Report& report, const std::filesystem::path& file) {
     std::ofstream stream(file, std::ios::binary | std::ios::trunc);
     if (!stream) {

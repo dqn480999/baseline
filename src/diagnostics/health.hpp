@@ -1,10 +1,12 @@
 #pragma once
 
 #include <filesystem>
+#include <functional>
 #include <string>
 #include <vector>
 
 #include "core/console.hpp"
+#include "core/outcome.hpp"
 
 namespace baseline::health {
 
@@ -24,6 +26,12 @@ struct Result {
     unsigned long long duration_ms{0};
 };
 
+struct Fix {
+    std::wstring name;
+    std::wstring description;
+    std::function<Outcome()> apply;
+};
+
 struct Report {
     std::vector<Result> results;
 
@@ -35,6 +43,7 @@ struct Report {
 };
 
 std::wstring status_name(Status status);
+std::vector<Fix> build_fixes(const Report& report);
 Report run(Console& console, const std::vector<std::wstring>& groups);
 void export_text(const Report& report, const std::filesystem::path& file);
 void export_json(const Report& report, const std::filesystem::path& file);

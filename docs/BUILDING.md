@@ -34,7 +34,7 @@ cmake --build build
 ```
 
 The output is `dist/baseline.exe`. Release builds use function and data sections, `--gc-sections` and
-`-s`, which reduces the stripped binary to about 2.0 MB.
+`-s`, which reduces the stripped binary to about 2.1 MB.
 
 Do not add `-Os` with the MinGW-w64 GCC 16 toolchain used here: it produces an unresolved
 `std::string` move constructor at link time. Keep the default `-O2`/`-O3` release optimization.

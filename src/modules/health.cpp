@@ -54,9 +54,61 @@ void export_report(Console& console, const wchar_t* extension) {
     ui::pause(console);
 }
 
+
+void offer_fixes(Console& console, health::Report& report) {
+    const std::vector<health::Fix> fixes = health::build_fixes(report);
+    if (fixes.empty()) {
+        return;
+    }
+    console.line();
+    ui::note(console, std::to_wstring(fixes.size()) + L" issues can be fixed automatically.");
+    if (!ui::confirm(console, L"Apply automatic fixes now?", false)) {
+        return;
+    }
+    std::vector<ui::MenuEntry> entries;
+    for (const auto& fix : fixes) {
+        entries.push_back({fix.name, fix.description, true});
+    }
+    const std::vector<bool> selected = ui::multi_select(console, L"AUTO FIX", entries,
+                                                        std::vector<bool>(entries.size(), true));
+    if (selected.empty()) {
+        return;
+    }
+    console.clear();
+    ui::banner(console);
+    ui::heading(console, L"AUTO FIX");
+    int applied = 0;
+    for (std::size_t index = 0; index < fixes.size(); ++index) {
+        if (!selected[index]) {
+            continue;
+        }
+        console.set(Color::normal);
+        console.write(L"  " + fixes[index].name + L" ... ");
+        console.reset();
+        const Outcome outcome = fixes[index].apply();
+        if (outcome.ok) {
+            console.set(Color::success);
+            console.line(L"done");
+            ++applied;
+        } else {
+            console.set(Color::warning);
+            console.line(L"failed");
+        }
+        console.reset();
+        log(outcome.ok ? Level::success : Level::warning, L"Auto fix " + fixes[index].name + L": " + outcome.message);
+    }
+    ui::footer(console, std::to_wstring(applied) + L" of " + std::to_wstring(fixes.size()) + L" fixes applied");
+    ui::pause(console);
+    if (ui::confirm(console, L"Re-run the health check now?", true)) {
+        last_report = health::run(console, {});
+        has_report = true;
+    }
+}
+
 void run_group(Console& console, const std::vector<std::wstring>& groups) {
     last_report = health::run(console, groups);
     has_report = true;
+    offer_fixes(console, last_report);
 }
 
 }
@@ -69,6 +121,7 @@ void health_check(Console& console) {
             {L"Export text report", L"Plain text summary", true},
             {L"Export JSON report", L"Machine-readable results", true},
             {L"Export HTML report", L"Colored report for sharing", true},
+            {L"Auto-fix last report", L"Apply safe fixes for the last result", true},
             {L"Open reports folder", L"Browse saved reports", true},
         };
         const int choice = ui::menu(console, L"HEALTH CHECK", entries);
@@ -107,6 +160,9 @@ void health_check(Console& console) {
                 export_report(console, L"html");
                 break;
             case 5:
+                offer_fixes(console, last_report);
+                break;
+            case 6:
                 paths::ensure();
                 baseline::run(L"explorer.exe \"" + paths::reports_dir().wstring() + L"\"", false);
                 break;

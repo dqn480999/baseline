@@ -195,6 +195,28 @@ message, optional details and a duration.
 Run all checks or one group. Export the last result as text, JSON or HTML. Reports are written to
 `%ProgramData%\Baseline\reports`.
 
+After a run, Baseline offers safe automatic fixes for detected issues: long path support, TRIM,
+SmartScreen, firewall profiles, UAC, time synchronization, critical services, temporary files and the
+Recycle Bin. Each fix is selected explicitly and logged. The health check can be re-run immediately after
+the fixes.
+
+## Interface
+
+The Interface module customizes the shell without third-party tools.
+
+- Theme: dark or light.
+- Transparency and accent color.
+- Taskbar position: bottom, top, left or right on Windows 10. Windows 11 does not support native
+  repositioning.
+- Taskbar size: small, medium or large.
+- Taskbar alignment: left or center on Windows 11.
+- Clock seconds, search box mode, button grouping and the widgets button.
+- Wallpaper from a file path.
+- Restart Explorer to apply taskbar changes.
+
+Changes are written to the current user registry and are logged. Restart Explorer closes and reopens the
+shell; open File Explorer windows are closed.
+
 ## Diagnostics and repair
 
 - System audit prints the machine snapshot, license state, pending reboot and fixed disks.

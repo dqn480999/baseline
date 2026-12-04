@@ -76,7 +76,8 @@ actions, runs them sequentially, prints a result line per action and returns a s
 | `tools` | Opens standard system tools and prints an environment check |
 | `guard` | Detects and blocks known unwanted software and enables PUA and SmartScreen protection |
 | `deep` | Administrator-level services, tasks, optional features and policy changes |
-| `health` | Read-only health checks and text, JSON and HTML reports |
+| `health` | Read-only health checks, safe fixes and text, JSON and HTML reports |
+| `interface` | Taskbar, theme, transparency and wallpaper customization |
 
 ## Self test
 

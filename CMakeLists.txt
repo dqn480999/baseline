@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(baseline VERSION 1.7.0 LANGUAGES CXX RC)
+project(baseline VERSION 1.8.0 LANGUAGES CXX RC)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -39,6 +39,7 @@ add_executable(baseline
     src/modules/guard.cpp
     src/modules/deep.cpp
     src/modules/health.cpp
+    src/modules/interface.cpp
     resources/baseline.rc
 )
 
