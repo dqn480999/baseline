@@ -6,13 +6,15 @@ Baseline requires administrator rights. The requirement is declared in the appli
 `requireAdministrator` and verified at runtime with a token membership check for the Administrators group.
 If the check fails, the application offers to relaunch elevated and exits.
 
-The application does not create services, scheduled tasks or background processes. Each operation runs in
-the current elevated session and finishes before control returns to the menu.
+The application does not create background services or persistent processes. The optional startup guard
+creates a logon scheduled task named `BaselineGuard` that runs `baseline.exe --guard` and exits. The task is
+created only on explicit request and can be removed from the guard screen. Each other operation runs in the
+current elevated session and finishes before control returns to the menu.
 
 ## Consent
 
-The consent screen explains the scope of changes and requires the exact word `AGREE`. Declining writes a log
-entry and exits with code 0. No operation runs before consent.
+The consent screen explains the scope of changes. Press Enter or `Y` to continue and Escape to decline.
+Declining writes a log entry and exits with code 0. No operation runs before consent.
 
 ## Confirmation
 
@@ -42,6 +44,8 @@ Changes fall into four groups:
 
 - Appx package removal for all users and from the provisioned image.
 - Registry policy and preference values under `HKLM` and `HKCU`.
+- Image File Execution Options entries used by the guard. Existing `Debugger` values are saved to
+  `%ProgramData%\Baseline\guard-backup.tsv` and restored when the blocks are removed.
 - Service start type and state for telemetry services and the optional Zapret services.
 - Command invocations: `powercfg`, `sfc`, `chkdsk`, `mdsched`, `sc`, `winget`, `explorer`.
 

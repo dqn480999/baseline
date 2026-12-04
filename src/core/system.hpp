@@ -18,7 +18,6 @@ struct Snapshot {
     std::uint64_t uptime_ms{0};
     bool administrator{false};
     bool user_administrator{false};
-    bool secure_boot{false};
 };
 
 bool is_administrator();
@@ -27,6 +26,7 @@ bool relaunch_elevated();
 Snapshot collect_snapshot();
 std::wstring activation_summary();
 std::wstring pending_reboot_summary();
+std::wstring secure_boot_summary();
 std::vector<std::wstring> disk_summary();
 bool process_running(std::wstring_view name);
 

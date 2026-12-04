@@ -19,9 +19,11 @@ core       Console, paths, process, registry, service, system, text, logging
 cursor and raw key input. Output falls back to UTF-8 `WriteFile` when the handle is redirected, which keeps
 pipes and CI usable.
 
-`core/process` runs child processes. Captured output is decoded from the OEM code page to UTF-8. PowerShell
-scripts are written to a temporary file under the cache directory and executed with `-File`, which avoids
-command-line quoting problems and keeps scripts readable.
+`core/process` runs child processes. Captured output is drained on a worker thread while the process runs,
+with NUL as stdin, which prevents pipe backpressure and hangs on large output. Output is decoded from UTF-8
+when valid and from the OEM code page otherwise. PowerShell scripts are written to a temporary file under the
+cache directory and executed with `-File`, which avoids command-line quoting problems and keeps scripts
+readable.
 
 `core/registry` wraps `RegCreateKeyExW`, `RegSetValueExW` and read helpers with 64-bit registry views.
 
@@ -84,7 +86,9 @@ non-zero exit code on failure and is used by the CI workflow.
 3. The main menu dispatches on a single highlighted key or a digit.
 4. Modules render selection screens, confirm, execute, log and return.
 
-There is no background service, no scheduled task and no persistent process.
+There is no background service and no persistent process. The optional startup guard creates a logon
+scheduled task named `BaselineGuard`, which runs `baseline.exe --guard` and exits. It is created only on
+explicit request and can be removed from the guard screen.
 
 ## Error handling
 

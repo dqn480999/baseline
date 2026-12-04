@@ -82,12 +82,30 @@ void Console::write(std::wstring_view value) const {
     if (value.empty() || output_ == INVALID_HANDLE_VALUE) {
         return;
     }
-    DWORD written = 0;
-    if (WriteConsoleW(output_, value.data(), static_cast<DWORD>(value.size()), &written, nullptr)) {
+    std::size_t offset = 0;
+    while (offset < value.size()) {
+        DWORD written = 0;
+        const DWORD remaining = static_cast<DWORD>(value.size() - offset);
+        if (WriteConsoleW(output_, value.data() + offset, remaining, &written, nullptr) && written > 0) {
+            offset += written;
+            continue;
+        }
+        if (written > 0) {
+            offset += written;
+            continue;
+        }
+        const std::string encoded = text::to_utf8(std::wstring(value.substr(offset)));
+        std::size_t file_offset = 0;
+        while (file_offset < encoded.size()) {
+            DWORD chunk = 0;
+            const DWORD size = static_cast<DWORD>(encoded.size() - file_offset);
+            if (!WriteFile(output_, encoded.data() + file_offset, size, &chunk, nullptr) || chunk == 0) {
+                return;
+            }
+            file_offset += chunk;
+        }
         return;
     }
-    const std::string encoded = text::to_utf8(std::wstring(value));
-    WriteFile(output_, encoded.data(), static_cast<DWORD>(encoded.size()), &written, nullptr);
 }
 
 void Console::line(std::wstring_view value) const {
@@ -118,7 +136,7 @@ void Console::title(std::wstring_view value) const {
 int read_key() {
     DWORD mode = 0;
     if (!GetConsoleMode(GetStdHandle(STD_INPUT_HANDLE), &mode)) {
-        static bool skip_line_feed = false;
+        static thread_local bool skip_line_feed = false;
         int character = std::getchar();
         if (character == EOF) {
             return 27;

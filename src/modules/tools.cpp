@@ -64,13 +64,13 @@ void tools(Console& console) {
                 launch(console, L"Registry Editor", L"regedit.exe");
                 break;
             case 3:
-                launch(console, L"Services", L"mmc.exe services.msc");
+                launch(console, L"Services", L"cmd.exe /c start \"\" services.msc");
                 break;
             case 4:
                 launch(console, L"Task Manager", L"taskmgr.exe");
                 break;
             case 5:
-                launch(console, L"Disk Management", L"mmc.exe diskmgmt.msc");
+                launch(console, L"Disk Management", L"cmd.exe /c start \"\" diskmgmt.msc");
                 break;
             case 6:
                 launch(console, L"System Properties", L"control.exe sysdm.cpl");

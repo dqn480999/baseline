@@ -31,6 +31,7 @@ std::vector<std::wstring> snapshot_lines() {
     lines.push_back(L"Administrator account: " + std::wstring(snapshot.user_administrator ? L"yes" : L"no"));
     lines.push_back(L"License: " + activation_summary());
     lines.push_back(L"Pending reboot: " + pending_reboot_summary());
+    lines.push_back(L"Secure Boot: " + secure_boot_summary());
     for (const auto& disk : disk_summary()) {
         lines.push_back(L"Disk " + disk);
     }
@@ -99,6 +100,7 @@ std::wstring build_json() {
     json += L"  \"administrator_account\": " + std::wstring(snapshot.user_administrator ? L"true" : L"false") + L",\n";
     json += L"  \"license\": " + quote(activation_summary()) + L",\n";
     json += L"  \"pending_reboot\": " + quote(pending_reboot_summary()) + L",\n";
+    json += L"  \"secure_boot\": " + quote(secure_boot_summary()) + L",\n";
     json += L"  \"disks\": [";
     const auto disks = disk_summary();
     for (std::size_t index = 0; index < disks.size(); ++index) {

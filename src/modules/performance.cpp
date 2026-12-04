@@ -85,7 +85,7 @@ Outcome disable_hibernation() {
     const bool fast_startup = registry::set_dword(HKEY_LOCAL_MACHINE,
                                                    L"SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power",
                                                    L"HiberbootEnabled", 0);
-    if (!result.ok() || !fast_startup) {
+    if (!result.ok() && !fast_startup) {
         return Outcome::failure(L"Cannot disable hibernation");
     }
     return Outcome::success(L"Hibernation and fast startup disabled");

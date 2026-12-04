@@ -69,6 +69,20 @@ int run_self_test() {
     check(console, L"Registry write and read", written && read.has_value() && read.value() == 42);
 
     check(console, L"Command discovery", command_exists(L"cmd"));
+    const std::filesystem::path flood = paths::cache_dir() / L"flood.txt";
+    {
+        std::ofstream stream(flood, std::ios::binary | std::ios::trunc);
+        const std::string line(120, 'x');
+        for (int index = 0; index < 5000; ++index) {
+            stream << line << '\n';
+        }
+    }
+    const ProcessResult captured = run(L"cmd.exe /c type \"" + flood.wstring() + L"\"", true);
+    std::filesystem::remove(flood, error);
+    check(console, L"Large output capture", captured.ok() && captured.output.size() > 400000,
+          std::to_wstring(captured.output.size()));
+
+
 
     ui::footer(console, failures == 0 ? L"All checks passed" : std::to_wstring(failures) + L" checks failed");
     return failures == 0 ? 0 : 1;

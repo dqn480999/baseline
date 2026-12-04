@@ -162,6 +162,17 @@ bool process_running(std::wstring_view name) {
     return found;
 }
 
+
+std::wstring secure_boot_summary() {
+    const auto value = registry::get_dword(HKEY_LOCAL_MACHINE,
+                                           L"SYSTEM\\CurrentControlSet\\Control\\SecureBoot\\State",
+                                           L"UEFISecureBootEnabled");
+    if (!value.has_value()) {
+        return L"Unavailable";
+    }
+    return value.value() != 0 ? L"Enabled" : L"Disabled";
+}
+
 std::vector<std::wstring> disk_summary() {
     std::vector<std::wstring> result;
     const DWORD mask = GetLogicalDrives();

@@ -1,6 +1,10 @@
 #include "core/registry.hpp"
 
+#include <algorithm>
+#include <cwctype>
 #include <vector>
+
+#include "core/text.hpp"
 
 namespace baseline::registry {
 
@@ -50,6 +54,39 @@ bool remove_value(HKEY root, std::wstring_view subkey, std::wstring_view name) {
 bool remove_key(HKEY root, std::wstring_view subkey) {
     const LSTATUS status = RegDeleteKeyExW(root, std::wstring(subkey).c_str(), KEY_WOW64_64KEY, 0);
     return status == ERROR_SUCCESS;
+}
+
+
+bool any_value_contains(HKEY root, std::wstring_view subkey, std::wstring_view needle) {
+    HKEY key = nullptr;
+    if (RegOpenKeyExW(root, std::wstring(subkey).c_str(), 0, KEY_READ | KEY_WOW64_64KEY, &key) != ERROR_SUCCESS) {
+        return false;
+    }
+    const std::wstring lowered_needle = text::lower(std::wstring(needle));
+    wchar_t name[16384]{};
+    BYTE data[32768]{};
+    DWORD index = 0;
+    bool found = false;
+    while (true) {
+        DWORD name_size = static_cast<DWORD>(std::size(name));
+        DWORD data_size = static_cast<DWORD>(std::size(data));
+        DWORD type = 0;
+        const LSTATUS status = RegEnumValueW(key, index, name, &name_size, nullptr, &type, data, &data_size);
+        if (status == ERROR_NO_MORE_ITEMS) {
+            break;
+        }
+        if (status == ERROR_SUCCESS && (type == REG_SZ || type == REG_EXPAND_SZ) && data_size >= sizeof(wchar_t)) {
+            const std::wstring value(reinterpret_cast<const wchar_t*>(data),
+                                     data_size / sizeof(wchar_t));
+            if (text::lower(value).find(lowered_needle) != std::wstring::npos) {
+                found = true;
+                break;
+            }
+        }
+        ++index;
+    }
+    RegCloseKey(key);
+    return found;
 }
 
 std::optional<DWORD> get_dword(HKEY root, std::wstring_view subkey, std::wstring_view name) {

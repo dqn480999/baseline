@@ -1,6 +1,7 @@
 #include "core/process.hpp"
 
 #include <array>
+#include <atomic>
 #include <cstdio>
 #include <fstream>
 #include <string>
@@ -14,6 +15,11 @@ namespace baseline {
 
 namespace {
 
+struct DrainState {
+    HANDLE pipe{nullptr};
+    std::string data;
+};
+
 std::string drain_pipe(HANDLE pipe) {
     std::string data;
     std::array<char, 4096> buffer{};
@@ -22,6 +28,12 @@ std::string drain_pipe(HANDLE pipe) {
         data.append(buffer.data(), available);
     }
     return data;
+}
+
+DWORD WINAPI drain_entry(LPVOID parameter) {
+    auto* state = static_cast<DrainState*>(parameter);
+    state->data = drain_pipe(state->pipe);
+    return 0;
 }
 
 bool valid_utf8(std::string_view value) {
@@ -83,10 +95,16 @@ ProcessResult run(std::wstring_view command, bool capture) {
         SetHandleInformation(pipe_read, HANDLE_FLAG_INHERIT, 0);
     }
 
+    HANDLE null_input = INVALID_HANDLE_VALUE;
+    if (capture) {
+        null_input = CreateFileW(L"NUL", GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, &attributes, OPEN_EXISTING,
+                                 0, nullptr);
+    }
+
     STARTUPINFOW startup{};
     startup.cb = sizeof(startup);
     startup.dwFlags = STARTF_USESTDHANDLES;
-    startup.hStdInput = GetStdHandle(STD_INPUT_HANDLE);
+    startup.hStdInput = capture && null_input != INVALID_HANDLE_VALUE ? null_input : GetStdHandle(STD_INPUT_HANDLE);
     startup.hStdOutput = capture ? pipe_write : GetStdHandle(STD_OUTPUT_HANDLE);
     startup.hStdError = capture ? pipe_write : GetStdHandle(STD_ERROR_HANDLE);
 
@@ -95,6 +113,9 @@ ProcessResult run(std::wstring_view command, bool capture) {
     const DWORD flags = capture ? CREATE_NO_WINDOW : 0;
     const BOOL created = CreateProcessW(nullptr, mutable_command.data(), nullptr, nullptr, capture ? TRUE : FALSE,
                                         flags, nullptr, nullptr, &startup, &process);
+    if (null_input != INVALID_HANDLE_VALUE) {
+        CloseHandle(null_input);
+    }
     if (!created) {
         if (pipe_read != nullptr) {
             CloseHandle(pipe_read);
@@ -109,11 +130,33 @@ ProcessResult run(std::wstring_view command, bool capture) {
         CloseHandle(pipe_write);
     }
 
+    DrainState drain{pipe_read, {}};
+    HANDLE drain_thread = nullptr;
     if (capture) {
-        result.output = decode_console(drain_pipe(pipe_read));
+        drain_thread = CreateThread(nullptr, 0, drain_entry, &drain, 0, nullptr);
+        if (drain_thread == nullptr) {
+            drain.data = drain_pipe(pipe_read);
+        }
     }
 
     WaitForSingleObject(process.hProcess, INFINITE);
+
+    if (capture) {
+        if (drain_thread != nullptr) {
+            const DWORD drained = WaitForSingleObject(drain_thread, 5000);
+            if (drained == WAIT_TIMEOUT) {
+                CancelSynchronousIo(drain_thread);
+                if (WaitForSingleObject(drain_thread, 1000) == WAIT_TIMEOUT && pipe_read != nullptr) {
+                    CloseHandle(pipe_read);
+                    pipe_read = nullptr;
+                    WaitForSingleObject(drain_thread, 1000);
+                }
+            }
+            CloseHandle(drain_thread);
+        }
+        result.output = decode_console(drain.data);
+    }
+
     DWORD code = 1;
     GetExitCodeProcess(process.hProcess, &code);
     result.exit_code = code;
@@ -129,9 +172,10 @@ ProcessResult run(std::wstring_view command, bool capture) {
 
 ProcessResult run_powershell(std::wstring_view script) {
     paths::ensure();
-    static unsigned long counter = 0;
+    static std::atomic<unsigned long> counter{0};
+    const unsigned long identifier = counter.fetch_add(1) + 1;
     wchar_t name[64]{};
-    swprintf(name, std::size(name), L"task-%lu-%lu.ps1", GetCurrentProcessId(), ++counter);
+    swprintf(name, std::size(name), L"task-%lu-%lu.ps1", GetCurrentProcessId(), identifier);
     const std::filesystem::path file = paths::cache_dir() / name;
 
     {

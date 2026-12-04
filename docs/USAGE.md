@@ -5,7 +5,7 @@ consent screen to continue.
 
 ## Navigation
 
-- Main menu: press one highlighted key. No Enter is required. Escape exits.
+- Main menu: press one highlighted key. No Enter is required. `X` or Escape exits.
 - Lists: press a number to run that entry immediately, or use arrow keys and Enter.
 - Multi-select lists: press a number to toggle that entry, Space to toggle the cursor entry, `A` to toggle
   all, Enter to apply, Escape to cancel.
@@ -149,8 +149,10 @@ The guard targets known unwanted software, with 360 Total Security as the defaul
   unwanted software at every sign in.
 - Remove startup guard deletes that task.
 
-Blocking is system-wide and reversible. Use Unblock executables if a legitimate program is affected. Remove
-the startup guard first, otherwise the logon task re-applies the blocks at the next sign in. The `--guard`
+Blocking is system-wide and reversible. Existing Image File Execution Options values are saved to
+`%ProgramData%\Baseline\guard-backup.tsv` before they are replaced and restored when the blocks are removed.
+Use Unblock executables if a legitimate program is affected. Remove the startup guard first, otherwise the
+logon task re-applies the blocks at the next sign in. The `--guard`
 flag performs the same removal and blocking without the interface and is intended for the scheduled task.
 
 ## Browsers

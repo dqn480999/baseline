@@ -1,6 +1,9 @@
 #include "modules/modules.hpp"
 
+#include <fstream>
 #include <iterator>
+#include <map>
+#include <utility>
 #include <string>
 #include <vector>
 
@@ -98,6 +101,17 @@ bool detected_any() {
             return true;
         }
     }
+    const std::pair<HKEY, const wchar_t*> run_keys[] = {
+        {HKEY_CURRENT_USER, L"Software\\Microsoft\\Windows\\CurrentVersion\\Run"},
+        {HKEY_LOCAL_MACHINE, L"SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run"},
+        {HKEY_LOCAL_MACHINE, L"SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Run"},
+    };
+    for (const auto& [root, key] : run_keys) {
+        if (registry::any_value_contains(root, key, L"360") ||
+            registry::any_value_contains(root, key, L"QHSafe")) {
+            return true;
+        }
+    }
     return false;
 }
 
@@ -192,29 +206,79 @@ foreach ($folder in $startup) {
     return Outcome::success(L"Processes, services and startup entries removed");
 }
 
+
+std::filesystem::path backup_path() {
+    return paths::data_dir() / L"guard-backup.tsv";
+}
+
+std::map<std::wstring, std::wstring> load_backup() {
+    std::map<std::wstring, std::wstring> backup;
+    std::ifstream stream(backup_path(), std::ios::binary);
+    std::string line;
+    while (std::getline(stream, line)) {
+        if (!line.empty() && line.back() == '\r') {
+            line.pop_back();
+        }
+        const std::size_t separator = line.find('\t');
+        if (separator == std::string::npos) {
+            continue;
+        }
+        backup[text::from_utf8(line.substr(0, separator))] = text::from_utf8(line.substr(separator + 1));
+    }
+    return backup;
+}
+
+void save_backup(const std::map<std::wstring, std::wstring>& backup) {
+    paths::ensure();
+    std::ofstream stream(backup_path(), std::ios::binary | std::ios::trunc);
+    for (const auto& [image, value] : backup) {
+        const std::string line = text::to_utf8(image + L"\t" + value + L"\n");
+        stream.write(line.data(), static_cast<std::streamsize>(line.size()));
+    }
+}
+
 Outcome block_executables() {
+    std::map<std::wstring, std::wstring> backup = load_backup();
     bool ok = true;
+    int blocked = 0;
     for (const wchar_t* image : blocked_images) {
         const std::wstring key = std::wstring(ifeo_root) + image;
+        const auto existing = registry::get_string(HKEY_LOCAL_MACHINE, key, L"Debugger");
+        if (existing.has_value() && existing.value() != blocker_command && backup.find(image) == backup.end()) {
+            backup[image] = existing.value();
+        }
         ok = registry::set_string(HKEY_LOCAL_MACHINE, key, L"Debugger", blocker_command) && ok;
+        ++blocked;
     }
+    save_backup(backup);
     if (!ok) {
         return Outcome::failure(L"Some execution blocks could not be written");
     }
-    return Outcome::success(L"Execution blocks applied");
+    return Outcome::success(L"Execution blocks applied: " + std::to_wstring(blocked));
 }
 
 Outcome unblock_executables() {
+    std::map<std::wstring, std::wstring> backup = load_backup();
+    int restored = 0;
     int removed = 0;
     for (const wchar_t* image : blocked_images) {
         const std::wstring key = std::wstring(ifeo_root) + image;
+        const auto original = backup.find(image);
+        if (original != backup.end()) {
+            registry::set_string(HKEY_LOCAL_MACHINE, key, L"Debugger", original->second);
+            backup.erase(original);
+            ++restored;
+            continue;
+        }
         if (registry::get_string(HKEY_LOCAL_MACHINE, key, L"Debugger").has_value()) {
             registry::remove_value(HKEY_LOCAL_MACHINE, key, L"Debugger");
             registry::remove_key(HKEY_LOCAL_MACHINE, key);
             ++removed;
         }
     }
-    return Outcome::success(L"Execution blocks removed: " + std::to_wstring(removed));
+    save_backup(backup);
+    return Outcome::success(L"Blocks removed: " + std::to_wstring(removed) + L", restored: " +
+                            std::to_wstring(restored));
 }
 
 Outcome enable_pua() {

@@ -30,14 +30,15 @@ LONG WINAPI write_crash_report(EXCEPTION_POINTERS* info) {
     const unsigned long code = info != nullptr && info->ExceptionRecord != nullptr
                                    ? info->ExceptionRecord->ExceptionCode
                                    : 0;
-    const void* address = info != nullptr && info->ExceptionRecord != nullptr
-                              ? info->ExceptionRecord->ExceptionAddress
-                              : nullptr;
+    const unsigned long long address = info != nullptr && info->ExceptionRecord != nullptr
+                                           ? reinterpret_cast<unsigned long long>(
+                                                 info->ExceptionRecord->ExceptionAddress)
+                                           : 0;
     swprintf(body, std::size(body),
              L"Baseline crash report\r\n"
              L"Time: %04u-%02u-%02u %02u:%02u:%02u\r\n"
              L"Exception: 0x%08lX\r\n"
-             L"Address: %p\r\n",
+             L"Address: 0x%llX\r\n",
              time.wYear, time.wMonth, time.wDay, time.wHour, time.wMinute, time.wSecond, code, address);
 
     HANDLE handle = CreateFileW(file.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL,

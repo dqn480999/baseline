@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.5.1
+
+- Captured child output is drained on a worker thread, with NUL stdin and a timeout, to prevent pipe
+  backpressure and hangs on large winget output.
+- Self test covers a large-output capture.
+- `--guard` is handled before the interface, so the logon task never opens the menu.
+- Services and Disk Management launch through `cmd /c start` so the MSC files resolve.
+- Guard preserves and restores existing Image File Execution Options values in
+  `%ProgramData%\Baseline\guard-backup.tsv`.
+- Secure Boot state is reported from the registry instead of an unused snapshot field.
+- Crash reports use a deterministic hexadecimal address format.
+- Console output loops on partial writes.
+- Documentation aligned with the consent flow, the optional guard task and the smoke test.
+
 ## 1.5.0
 
 - Batch screens offer a restore point before applying selected actions.
