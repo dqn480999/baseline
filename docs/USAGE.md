@@ -282,6 +282,12 @@ support native taskbar repositioning, and most taskbar changes require an Explor
 Changes are written to the current user registry and are logged. Restart Explorer closes and reopens the
 shell; open File Explorer windows are closed.
 
+Version-specific entries are disabled when they do not apply:
+
+- Taskbar position: Windows 10 only.
+- Taskbar alignment, chat, search highlights, compact mode and the classic context menu: Windows 11 only.
+- Reset interface applies version-specific defaults and restores the Windows 10 taskbar position.
+
 ## Diagnostics and repair
 
 - System audit prints the machine snapshot, license state, pending reboot and fixed disks.

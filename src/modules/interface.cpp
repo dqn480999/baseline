@@ -93,15 +93,24 @@ void accent_color(Console& console) {
          set_explorer_value(personalize, L"ColorPrevalence", choice == 0 ? 1 : 0, false));
 }
 
-void taskbar_position(Console& console) {
-    const Snapshot snapshot = collect_snapshot();
-    long long build = 0;
-    try {
-        build = std::stoll(snapshot.build);
-    } catch (...) {
-        build = 0;
+Outcome apply_taskbar_position(int position, bool restart_explorer_now) {
+    std::wstring script = L"$ErrorActionPreference='Stop'\n";
+    script += L"$key='HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StuckRects3'\n";
+    script += L"[byte[]]$settings=(Get-ItemProperty -Path $key).Settings\n";
+    const int positions[] = {3, 1, 0, 2};
+    script += L"$settings[12]=" + std::to_wstring(positions[position]) + L"\n";
+    script += L"Set-ItemProperty -Path $key -Name Settings -Value ([byte[]]$settings)\n";
+    if (restart_explorer_now) {
+        script += L"Stop-Process -Name explorer -Force -ErrorAction SilentlyContinue\n";
+        script += L"Start-Sleep -Milliseconds 800\nStart-Process explorer\n";
     }
-    if (build >= 22000) {
+    const ProcessResult result = run_powershell(script);
+    return result.ok() ? Outcome::success(L"Taskbar position applied")
+                       : Outcome::failure(L"Cannot move the taskbar");
+}
+
+void taskbar_position(Console& console) {
+    if (is_windows_11()) {
         console.clear();
         ui::banner(console);
         ui::heading(console, L"TASKBAR POSITION");
@@ -120,17 +129,7 @@ void taskbar_position(Console& console) {
     if (choice < 0) {
         return;
     }
-    std::wstring script = L"$ErrorActionPreference='Stop'\n";
-    script += L"$key='HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StuckRects3'\n";
-    script += L"[byte[]]$settings=(Get-ItemProperty -Path $key).Settings\n";
-    const int positions[] = {3, 1, 0, 2};
-    script += L"$settings[12]=" + std::to_wstring(positions[choice]) + L"\n";
-    script += L"Set-ItemProperty -Path $key -Name Settings -Value ([byte[]]$settings)\n";
-    script += L"Stop-Process -Name explorer -Force -ErrorAction SilentlyContinue\n";
-    script += L"Start-Sleep -Milliseconds 800\nStart-Process explorer\n";
-    const ProcessResult result = run_powershell(script);
-    show(console, L"Taskbar position",
-         result.ok() ? Outcome::success(L"applied") : Outcome::failure(L"Cannot move the taskbar"));
+    show(console, L"Taskbar position", apply_taskbar_position(choice, true));
 }
 
 void taskbar_size(Console& console) {
@@ -148,6 +147,14 @@ void taskbar_size(Console& console) {
 }
 
 void taskbar_alignment(Console& console) {
+    if (!is_windows_11()) {
+        console.clear();
+        ui::banner(console);
+        ui::heading(console, L"TASKBAR ALIGNMENT");
+        ui::warning(console, L"Taskbar alignment is a Windows 11 setting.");
+        ui::pause(console);
+        return;
+    }
     const std::vector<ui::MenuEntry> entries = {
         {L"Left", L"Windows 11 left alignment", true},
         {L"Center", L"Windows 11 center alignment", true},
@@ -244,17 +251,18 @@ Outcome set_string_value(const wchar_t* key, const wchar_t* name, const std::wst
 }
 
 void choose_explorer(Console& console) {
+    const bool windows11 = is_windows_11();
     const std::vector<ui::MenuEntry> entries = {
         {L"Show file extensions", L"Display extensions in Explorer", true},
         {L"Hide file extensions", L"Default Windows behavior", true},
         {L"Show hidden files", L"Display hidden items", true},
         {L"Hide hidden files", L"Default Windows behavior", true},
-        {L"Compact mode", L"Denser Explorer layout on Windows 11", true},
-        {L"Normal mode", L"Default spacing", true},
+        {L"Compact mode", L"Denser Explorer layout on Windows 11", windows11},
+        {L"Normal mode", L"Default spacing", windows11},
         {L"Track recent files", L"Remember recently used items", true},
         {L"Stop tracking recent files", L"Improve privacy", true},
-        {L"Classic context menu", L"Windows 11 classic right-click menu", true},
-        {L"Modern context menu", L"Restore the Windows 11 menu", true},
+        {L"Classic context menu", L"Windows 11 classic right-click menu", windows11},
+        {L"Modern context menu", L"Restore the Windows 11 menu", windows11},
     };
     const int choice = ui::menu(console, L"EXPLORER DETAILS", entries);
     if (choice < 0) {
@@ -274,9 +282,17 @@ void choose_explorer(Console& console) {
             show(console, L"Hidden files", set_explorer_value(explorer_advanced, L"Hidden", 2, true));
             break;
         case 4:
+            if (!windows11) {
+                show(console, L"Compact mode", Outcome::failure(L"Windows 11 only"));
+                break;
+            }
             show(console, L"Compact mode", set_explorer_value(explorer_advanced, L"UseCompactMode", 1, true));
             break;
         case 5:
+            if (!windows11) {
+                show(console, L"Compact mode", Outcome::failure(L"Windows 11 only"));
+                break;
+            }
             show(console, L"Compact mode", set_explorer_value(explorer_advanced, L"UseCompactMode", 0, true));
             break;
         case 6:
@@ -286,6 +302,10 @@ void choose_explorer(Console& console) {
             show(console, L"Recent files", set_explorer_value(explorer_advanced, L"Start_TrackDocs", 0, false));
             break;
         case 8: {
+            if (!windows11) {
+                show(console, L"Context menu", Outcome::failure(L"Windows 11 only"));
+                break;
+            }
             const wchar_t* key = L"Software\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\\InprocServer32";
             if (!registry::set_string(HKEY_CURRENT_USER, key, L"", L"")) {
                 show(console, L"Context menu", Outcome::failure(L"Cannot enable the classic menu"));
@@ -295,6 +315,10 @@ void choose_explorer(Console& console) {
             break;
         }
         case 9: {
+            if (!windows11) {
+                show(console, L"Context menu", Outcome::failure(L"Windows 11 only"));
+                break;
+            }
             const wchar_t* key = L"Software\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\\InprocServer32";
             const wchar_t* parent = L"Software\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}";
             registry::remove_key(HKEY_CURRENT_USER, key);
@@ -308,13 +332,14 @@ void choose_explorer(Console& console) {
 }
 
 void choose_taskbar_extras(Console& console) {
+    const bool windows11 = is_windows_11();
     const std::vector<ui::MenuEntry> entries = {
         {L"Show task view", L"Task view button", true},
         {L"Hide task view", L"Hide the button", true},
-        {L"Show chat", L"Chat button", true},
-        {L"Hide chat", L"Hide the button", true},
-        {L"Disable search highlights", L"Remove rotating search content", true},
-        {L"Enable search highlights", L"Restore rotating search content", true},
+        {L"Show chat", L"Windows 11 chat button", windows11},
+        {L"Hide chat", L"Windows 11 chat button", windows11},
+        {L"Disable search highlights", L"Windows 11 search content", windows11},
+        {L"Enable search highlights", L"Windows 11 search content", windows11},
     };
     const int choice = ui::menu(console, L"TASKBAR EXTRAS", entries);
     if (choice < 0) {
@@ -417,46 +442,57 @@ void reset_interface(Console& console) {
     registry::set_dword(HKEY_CURRENT_USER, personalize, L"SystemUsesLightTheme", 1);
     registry::set_dword(HKEY_CURRENT_USER, personalize, L"EnableTransparency", 1);
     registry::set_dword(HKEY_CURRENT_USER, personalize, L"ColorPrevalence", 0);
+    const bool windows11 = is_windows_11();
     registry::set_dword(HKEY_CURRENT_USER, explorer_advanced, L"TaskbarSi", 1);
-    registry::set_dword(HKEY_CURRENT_USER, explorer_advanced, L"TaskbarAl", 1);
+    if (windows11) {
+        registry::set_dword(HKEY_CURRENT_USER, explorer_advanced, L"TaskbarAl", 1);
+        registry::set_dword(HKEY_CURRENT_USER, explorer_advanced, L"TaskbarMn", 0);
+        registry::set_dword(HKEY_CURRENT_USER, explorer_advanced, L"UseCompactMode", 0);
+    } else {
+        apply_taskbar_position(0, false);
+    }
     registry::set_dword(HKEY_CURRENT_USER, explorer_advanced, L"TaskbarGlomLevel", 0);
     registry::set_dword(HKEY_CURRENT_USER, explorer_advanced, L"SearchboxTaskbarMode", 1);
     registry::set_dword(HKEY_CURRENT_USER, explorer_advanced, L"ShowSecondsInSystemClock", 0);
     registry::set_dword(HKEY_CURRENT_USER, explorer_advanced, L"TaskbarDa", 1);
-    registry::set_dword(HKEY_CURRENT_USER, explorer_advanced, L"TaskbarMn", 0);
     registry::set_dword(HKEY_CURRENT_USER, explorer_advanced, L"ShowTaskViewButton", 1);
     registry::set_dword(HKEY_CURRENT_USER, explorer_advanced, L"HideFileExt", 1);
     registry::set_dword(HKEY_CURRENT_USER, explorer_advanced, L"Hidden", 2);
-    registry::set_dword(HKEY_CURRENT_USER, explorer_advanced, L"UseCompactMode", 0);
     registry::set_dword(HKEY_CURRENT_USER, explorer_advanced, L"Start_TrackDocs", 1);
     registry::set_string(HKEY_CURRENT_USER, L"Control Panel\\Desktop\\WindowMetrics", L"MinAnimate", L"1");
     registry::set_string(HKEY_CURRENT_USER, L"Control Panel\\Desktop", L"MenuShowDelay", L"400");
     registry::set_string(HKEY_CURRENT_USER, L"Control Panel\\Desktop", L"FontSmoothing", L"2");
-    registry::remove_key(HKEY_CURRENT_USER,
-                         L"Software\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\\InprocServer32");
-    registry::remove_key(HKEY_CURRENT_USER,
-                         L"Software\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}");
+    if (windows11) {
+        registry::remove_key(HKEY_CURRENT_USER,
+                             L"Software\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\\InprocServer32");
+        registry::remove_key(HKEY_CURRENT_USER,
+                             L"Software\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}");
+    }
     set_palette(Palette::pastel);
     registry::set_dword(HKEY_CURRENT_USER, L"Software\\Baseline", L"Palette", 0);
     show(console, L"Interface reset", restart_explorer());
 }
 
 void interface(Console& console) {
+    const bool windows11 = is_windows_11();
     while (true) {
         const std::vector<ui::MenuEntry> entries = {
             {L"Theme", L"Dark or light", true},
             {L"Transparency", L"Taskbar and flyout surfaces", true},
             {L"Accent color", L"Use the accent color on surfaces", true},
-            {L"Taskbar position", L"Bottom, top, left, right on Windows 10", true},
+            {L"Taskbar position", windows11 ? L"Not supported on Windows 11" : L"Bottom, top, left, right",
+             !windows11},
             {L"Taskbar size", L"Small, medium, large", true},
-            {L"Taskbar alignment", L"Left or center on Windows 11", true},
+            {L"Taskbar alignment", windows11 ? L"Left or center" : L"Windows 11 only", windows11},
             {L"Clock seconds", L"Show seconds in the tray clock", true},
             {L"Search box", L"Hidden, icon or box", true},
             {L"Combine taskbar buttons", L"Always, when full, never", true},
             {L"Widgets button", L"Show or hide the widgets button", true},
             {L"Wallpaper", L"Set a wallpaper from a file path", true},
-            {L"Explorer details", L"Extensions, hidden files, compact mode, menu", true},
-            {L"Taskbar extras", L"Task view, chat, search highlights", true},
+            {L"Explorer details", windows11 ? L"Extensions, hidden files, compact mode, menu" :
+                                              L"Extensions, hidden files, recent files",
+             true},
+            {L"Taskbar extras", windows11 ? L"Task view, chat, search highlights" : L"Task view", true},
             {L"Visual effects", L"Animations, menu delay, font smoothing", true},
             {L"Application palette", L"Pastel, cyber, mono or warm", true},
             {L"Reset interface", L"Restore Windows defaults", true},

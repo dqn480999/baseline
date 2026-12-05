@@ -17,7 +17,7 @@ Baseline is under active development. The table below describes the current matu
 | System tools | Stable | Standard Windows tools and CPUID. |
 | Health check | Experimental | Some checks return SKIP when PowerShell, WMI or a device subsystem is unavailable. |
 | Automatic fixes | Experimental | Limited set. Some fixes require a reboot. Recycle Bin and temporary file cleanup are destructive. |
-| Interface | Experimental | Taskbar position works on Windows 10 only. Windows 11 ignores native repositioning. Changes usually require an Explorer restart. |
+| Interface | Experimental | Taskbar position is Windows 10 only. Windows 11-only entries are disabled on Windows 10. Changes usually require an Explorer restart. |
 | Classic context menu | Experimental | Windows 11 only. |
 | Live performance | Stable | Sampled values, approximate by design. |
 | Self test | Stable | Covers core helpers and low-level routines. |

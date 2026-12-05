@@ -51,6 +51,20 @@ bool relaunch_elevated() {
     return reinterpret_cast<std::intptr_t>(result) > 32;
 }
 
+bool is_windows_11() {
+    const auto build = registry::get_string(HKEY_LOCAL_MACHINE,
+                                             L"SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion",
+                                             L"CurrentBuildNumber");
+    if (!build.has_value()) {
+        return false;
+    }
+    try {
+        return std::stoll(build.value()) >= 22000;
+    } catch (...) {
+        return false;
+    }
+}
+
 Snapshot collect_snapshot() {
     Snapshot snapshot;
     const std::wstring version_key = L"SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion";

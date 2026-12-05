@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.12.2
+
+- Windows version detection for Windows 10 and Windows 11.
+- Interface entries that do not apply to the running version are disabled with a reason.
+- Taskbar position is Windows 10 only; alignment, chat, search highlights, compact mode and the classic
+  context menu are Windows 11 only.
+- Reset interface restores the taskbar position on Windows 10 and leaves unsupported values untouched.
+
 ## 1.12.1
 
 - HWiNFO uses a direct installer URL.

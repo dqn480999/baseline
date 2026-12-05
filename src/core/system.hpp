@@ -21,6 +21,7 @@ struct Snapshot {
 };
 
 bool is_administrator();
+bool is_windows_11();
 bool is_user_administrator();
 bool relaunch_elevated();
 Snapshot collect_snapshot();
