@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.13.0
+
+- New Internet manager: TCP and UDP endpoints with PID/process, adapters, ping, DNS, kill process, flush
+  DNS, Resource Monitor and network settings.
+- New File manager: disk usage, largest files, duplicate finder by size and SHA-256, file hashing, TEMP
+  cleanup, Downloads and Recycle Bin.
+- New Win32 graphical control panel: press V in the console or run `--gui`.
+- GUI module buttons launch the selected module in a separate console window.
+- `--module <name> --accepted` command line mode used by the GUI.
+- Added BCrypt SHA-256 hashing and a GUI screenshot.
+
 ## 1.12.2
 
 - Windows version detection for Windows 10 and Windows 11.

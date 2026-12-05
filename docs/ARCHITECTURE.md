@@ -84,6 +84,8 @@ actions, runs them sequentially, prints a result line per action and returns a s
 | `health` | Read-only health checks, safe fixes and text, JSON and HTML reports |
 | `interface` | Taskbar, theme, transparency, Explorer, visual effects and wallpaper customization |
 | `monitor` | Live CPU, memory, disk and process view with bars |
+| `internet` | TCP/UDP endpoints, adapters, ping, DNS and process termination |
+| `files` | Disk usage, largest files, duplicates, hashing and TEMP cleanup |
 
 ## Download flow
 
@@ -96,6 +98,9 @@ actions, runs them sequentially, prints a result line per action and returns a s
 6. The mirror base is `https://github.com/dqn480999/baseline-installers/releases/latest/download/`.
 
 ## Self test
+
+`app/gui` is a Win32 GDI control panel. It launches module commands with `--module <name> --accepted` in a new
+console and keeps the terminal interface available through Console mode.
 
 `app/selftest` runs isolated checks against the core helpers and is exposed as `--self-test`. It returns a
 non-zero exit code on failure and is used by the CI workflow.
@@ -127,6 +132,7 @@ service helpers return booleans and are aggregated by the calling module.
 - winget is recommended for software installation but optional.
 - GitHub Releases and vendor download pages for direct fallbacks.
 - The optional Zapret archive, downloaded by explicit user action.
+- BCrypt for SHA-256 file hashing.
 
 ## Design constraints
 

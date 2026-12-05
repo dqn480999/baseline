@@ -230,6 +230,33 @@ The tools screen opens standard Windows tools directly.
 - CPU details prints the CPUID vendor, brand, family, model, stepping, SSE2/AVX/AVX2/AES/FMA/BMI flags and a
   measured TSC frequency.
 
+## Internet manager
+
+- Connections: TCP and UDP endpoints with state, local and remote address, PID and process name.
+- Adapters: link state, speed and byte counters.
+- Ping test, DNS lookup, process termination by PID.
+- Flush DNS, Resource Monitor and Network Connections.
+
+## File manager
+
+- Disk usage for fixed volumes.
+- Largest files in a chosen folder.
+- Duplicate finder by size and SHA-256.
+- SHA-256 hash of a single file.
+- TEMP cleanup with confirmation.
+- Open Downloads or the Recycle Bin.
+
+## Graphical control panel
+
+Press `V` in the console menu or run:
+
+```powershell
+baseline.exe --gui
+```
+
+The window lists the main modules. Accept the responsibility notice, then click a module. The module opens in
+a separate console window with the normal confirmations. Console mode opens the original terminal interface.
+
 ## Live performance
 
 The Live performance screen samples CPU, memory and system disk usage and lists the top five processes by

@@ -4,6 +4,7 @@
 #include <windows.h>
 
 #include "app/application.hpp"
+#include "app/gui.hpp"
 #include "app/selftest.hpp"
 #include "core/console.hpp"
 #include "core/crash.hpp"
@@ -42,6 +43,52 @@ int main(int argc, char** argv) {
         baseline::set_palette(static_cast<baseline::Palette>(palette.value()));
     }
     try {
+        bool gui_mode = false;
+        bool accepted = false;
+        std::string module;
+        for (int i = 1; i < argc; i++) {
+            const std::string argument = argv[i];
+            if (argument == "--gui") {
+                gui_mode = true;
+            } else if (argument == "--accepted") {
+                accepted = true;
+            } else if (argument == "--module" && i + 1 < argc) {
+                module = argv[++i];
+            }
+        }
+        if (gui_mode) {
+            return baseline::run_gui();
+        }
+        if (!module.empty()) {
+            if (!accepted) {
+                baseline::Console console;
+                console.line(L"Module launch requires --accepted");
+                return 2;
+            }
+            baseline::Console console;
+            console.title(L"Baseline");
+            if (module == "quick") {
+                baseline::modules::quick_setup(console);
+            } else if (module == "debloat") {
+                baseline::modules::debloat(console);
+            } else if (module == "deep") {
+                baseline::modules::deep_cleanup(console);
+            } else if (module == "performance") {
+                baseline::modules::performance(console);
+            } else if (module == "health") {
+                baseline::modules::health_check(console);
+            } else if (module == "internet") {
+                baseline::modules::internet(console);
+            } else if (module == "files") {
+                baseline::modules::files(console);
+            } else if (module == "software") {
+                baseline::modules::software(console);
+            } else {
+                console.line(L"Unknown module: " + baseline::text::from_utf8(module));
+                return 2;
+            }
+            return 0;
+        }
         if (argc > 1) {
             const std::string flag = argv[1];
             if (flag == "--download-test") {
@@ -87,7 +134,7 @@ int main(int argc, char** argv) {
             }
             if (flag == "--version") {
                 baseline::Console console;
-                console.line(L"Baseline 1.12.2 by daqn4809");
+                console.line(L"Baseline 1.13.0 by daqn4809");
                 return 0;
             }
         }

@@ -30,9 +30,12 @@ const Option options[] = {
     {L'p', L"Performance and gaming", L"Power, GPU scheduling, Game Mode"},
     {L's', L"Software", L"Install applications with winget"},
     {L'n', L"Network", L"Zapret for Discord and YouTube"},
+    {L'e', L"Internet manager", L"Connections, adapters, DNS and processes"},
+    {L'f', L"File manager", L"Disk, duplicates, hashes and TEMP"},
     {L'g', L"Unwanted software guard", L"Block and remove unwanted software"},
     {L'h', L"Health check", L"System, security, storage and network tests"},
     {L'm', L"Live performance", L"CPU, memory, disk and top processes"},
+    {L'v', L"Graphical mode", L"Open the control panel window"},
     {L'u', L"Interface", L"Taskbar, theme, transparency and wallpaper"},
     {L't', L"System tools", L"PowerShell, registry, services, diagnostics"},
     {L'i', L"Diagnostics and repair", L"Audit, report, system checks"},
@@ -62,27 +65,36 @@ void dispatch(Console& console, int id) {
             modules::network(console);
             break;
         case 6:
-            modules::guard(console);
+            modules::internet(console);
             break;
         case 7:
-            modules::health_check(console);
+            modules::files(console);
             break;
         case 8:
-            modules::monitor(console);
+            modules::guard(console);
             break;
         case 9:
-            modules::interface(console);
+            modules::health_check(console);
             break;
         case 10:
-            modules::tools(console);
+            modules::monitor(console);
             break;
         case 11:
-            modules::diagnostics(console);
+            baseline::run(L"cmd.exe /c start \"\" \"" + paths::executable().wstring() + L"\" --gui", false);
             break;
         case 12:
-            modules::restore(console);
+            modules::interface(console);
             break;
         case 13:
+            modules::tools(console);
+            break;
+        case 14:
+            modules::diagnostics(console);
+            break;
+        case 15:
+            modules::restore(console);
+            break;
+        case 16:
             baseline::run(L"explorer.exe \"" + paths::logs_dir().wstring() + L"\"", false);
             break;
         default:

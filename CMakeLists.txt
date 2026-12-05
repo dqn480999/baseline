@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(baseline VERSION 1.12.2 LANGUAGES CXX RC)
+project(baseline VERSION 1.13.0 LANGUAGES CXX RC)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -15,6 +15,7 @@ add_executable(baseline
     src/main.cpp
     src/app/application.cpp
     src/app/selftest.cpp
+    src/app/gui.cpp
     src/core/console.cpp
     src/core/crash.cpp
     src/core/download.cpp
@@ -42,6 +43,8 @@ add_executable(baseline
     src/modules/health.cpp
     src/modules/interface.cpp
     src/modules/monitor.cpp
+    src/modules/internet.cpp
+    src/modules/files.cpp
     src/modules/telegram_proxy.cpp
     resources/baseline.rc
 )
@@ -56,7 +59,7 @@ target_link_options(baseline PRIVATE
     -static -static-libgcc -static-libstdc++
     "$<$<CONFIG:Release>:-Wl,--gc-sections>"
     "$<$<CONFIG:Release>:-s>")
-target_link_libraries(baseline PRIVATE advapi32 shell32 ole32 user32 shlwapi psapi)
+target_link_libraries(baseline PRIVATE advapi32 shell32 ole32 user32 gdi32 shlwapi psapi bcrypt)
 
 set_target_properties(baseline PROPERTIES
     OUTPUT_NAME "baseline"

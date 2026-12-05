@@ -15,6 +15,9 @@ Baseline is under active development. The table below describes the current matu
 | Network (Zapret) | Experimental | Depends on the upstream release layout and WinDivert driver. |
 | Telegram proxy | Experimental | Prebuilt builds and Python source setup depend on upstream releases and package indexes. |
 | System tools | Stable | Standard Windows tools and CPUID. |
+| Internet manager | Experimental | Depends on Get-NetTCPConnection/Get-NetUDPEndpoint and process permissions. |
+| File manager | Experimental | Largest-file and duplicate scans can be slow on large folders. |
+| Graphical panel | Experimental | Win32 GDI front end; modules open in separate console windows. |
 | Health check | Experimental | Some checks return SKIP when PowerShell, WMI or a device subsystem is unavailable. |
 | Automatic fixes | Experimental | Limited set. Some fixes require a reboot. Recycle Bin and temporary file cleanup are destructive. |
 | Interface | Experimental | Taskbar position is Windows 10 only. Windows 11-only entries are disabled on Windows 10. Changes usually require an Explorer restart. |
