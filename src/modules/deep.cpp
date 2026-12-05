@@ -13,6 +13,7 @@
 #include "core/process.hpp"
 #include "core/registry.hpp"
 #include "core/service.hpp"
+#include "core/text.hpp"
 #include "modules/toggles.hpp"
 #include "ui/widgets.hpp"
 
@@ -52,13 +53,14 @@ Outcome disable_services(std::initializer_list<const wchar_t*> names, std::wstri
 }
 
 Outcome disable_error_reporting() {
-    const Outcome service = disable_services({L"WerSvc"}, L"Windows Error Reporting disabled");
-    const bool policy = registry::set_dword(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Microsoft\\Windows\\Windows Error Reporting",
+    disable_services({L"WerSvc"}, L"Windows Error Reporting service");
+    const bool policy = registry::set_dword(HKEY_LOCAL_MACHINE,
+                                            L"SOFTWARE\\Microsoft\\Windows\\Windows Error Reporting",
                                             L"Disabled", 1);
-    if (!service.ok || !policy) {
-        return Outcome::failure(L"Error reporting could not be disabled");
+    if (!policy) {
+        return Outcome::failure(L"Error reporting policy could not be written");
     }
-    return Outcome::success(L"Windows Error Reporting disabled");
+    return Outcome::success(L"Windows Error Reporting policy disabled");
 }
 
 Outcome disable_legacy_services() {
@@ -81,28 +83,43 @@ Outcome disable_sysmain() {
 
 Outcome disable_scheduled_tasks() {
     const wchar_t* script = LR"(
-$tasks = @(
-    '\Microsoft\Windows\Application Experience\Microsoft Compatibility Appraiser',
-    '\Microsoft\Windows\Application Experience\ProgramDataUpdater',
-    '\Microsoft\Windows\Autochk\Proxy',
-    '\Microsoft\Windows\Customer Experience Improvement Program\Consolidator',
-    '\Microsoft\Windows\Customer Experience Improvement Program\UsbCeip',
-    '\Microsoft\Windows\Feedback\Siuf\DmClient',
-    '\Microsoft\Windows\Feedback\Siuf\DmClientOnScenarioDownload',
-    '\Microsoft\Windows\Windows Error Reporting\QueueReporting'
+$ErrorActionPreference = 'SilentlyContinue'
+$names = @(
+    'Microsoft Compatibility Appraiser',
+    'ProgramDataUpdater',
+    'Proxy',
+    'Consolidator',
+    'UsbCeip',
+    'DmClient',
+    'DmClientOnScenarioDownload',
+    'QueueReporting'
 )
-foreach ($task in $tasks) { schtasks /Change /TN $task /Disable | Out-Null }
-'Telemetry tasks disabled'
+$count = 0
+foreach ($task in Get-ScheduledTask) {
+    if ($names -contains $task.TaskName) {
+        try {
+            Disable-ScheduledTask -TaskName $task.TaskName -TaskPath $task.TaskPath -ErrorAction Stop | Out-Null
+            $count++
+        } catch {
+        }
+    }
+}
+"Disabled tasks: $count"
 )";
     const ProcessResult result = run_powershell(script);
-    if (!result.ok()) {
-        return Outcome::failure(L"Scheduled tasks could not be disabled");
+    if (!result.started) {
+        return Outcome::failure(L"PowerShell is unavailable");
     }
-    return Outcome::success(L"Telemetry and error reporting tasks disabled");
+    if (result.exit_code != 0) {
+        return Outcome::failure(L"Some telemetry tasks could not be disabled");
+    }
+    const auto lines = text::lines(result.output);
+    return Outcome::success(lines.empty() ? L"Telemetry tasks disabled" : lines.back());
 }
 
 Outcome disable_optional_features() {
     const wchar_t* script = LR"(
+$ErrorActionPreference = 'SilentlyContinue'
 $features = @(
     'FaxService',
     'WorkFolders-Client',
@@ -112,16 +129,22 @@ $features = @(
     'WindowsMediaPlayer',
     'SMB1Protocol'
 )
+$count = 0
 foreach ($feature in $features) {
-    Disable-WindowsOptionalFeature -Online -FeatureName $feature -NoRestart -ErrorAction SilentlyContinue | Out-Null
+    $state = (Get-WindowsOptionalFeature -Online -FeatureName $feature -ErrorAction SilentlyContinue).State
+    if ($state -eq 'Enabled') {
+        Disable-WindowsOptionalFeature -Online -FeatureName $feature -NoRestart -ErrorAction SilentlyContinue | Out-Null
+        $count++
+    }
 }
-'Features processed'
+"Disabled features: $count"
 )";
     const ProcessResult result = run_powershell(script);
     if (!result.ok()) {
         return Outcome::failure(L"Optional features could not be processed");
     }
-    return Outcome::success(L"Legacy optional features disabled");
+    const auto lines = text::lines(result.output);
+    return Outcome::success(lines.empty() ? L"Optional features processed" : lines.back());
 }
 
 Outcome disable_background_apps() {

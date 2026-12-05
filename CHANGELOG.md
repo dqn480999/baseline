@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.13.1
+
+- Telemetry service changes fall back to the service registry key when the SCM denies access.
+- Protected services are detected through the registry instead of being reported as missing.
+- Telemetry scheduled tasks are disabled by name through Get-ScheduledTask/Disable-ScheduledTask.
+- Optional feature removal reports how many features were actually disabled.
+- Error reporting policy is treated as the primary result; a protected service no longer fails the action.
+- Added MaxTelemetryAllowed, device-name telemetry policy, additional ad keys and the Copilot taskbar button.
+
 ## 1.13.0
 
 - New Internet manager: TCP and UDP endpoints with PID/process, adapters, ping, DNS, kill process, flush

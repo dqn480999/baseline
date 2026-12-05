@@ -24,7 +24,7 @@ Section "Baseline" SEC01
     CreateShortcut "$SMPROGRAMS\Baseline\Baseline.lnk" "$INSTDIR\baseline.exe"
     CreateShortcut "$DESKTOP\Baseline.lnk" "$INSTDIR\baseline.exe"
     WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\Baseline" "DisplayName" "Baseline"
-    WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\Baseline" "DisplayVersion" "1.13.0"
+    WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\Baseline" "DisplayVersion" "1.13.1"
     WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\Baseline" "Publisher" "daqn4809"
     WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\Baseline" "UninstallString" "$INSTDIR\uninstall.exe"
     WriteRegStr HKLM "Software\Baseline" "InstallDir" "$INSTDIR"

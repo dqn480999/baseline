@@ -165,16 +165,26 @@ Checkpoint-Computer -Description 'Baseline Quick Setup' -RestorePointType 'MODIF
 
     step(console, L"Disabling telemetry tasks", [] {
         const wchar_t* script = LR"(
-$tasks = @(
-    '\Microsoft\Windows\Application Experience\Microsoft Compatibility Appraiser',
-    '\Microsoft\Windows\Application Experience\ProgramDataUpdater',
-    '\Microsoft\Windows\Customer Experience Improvement Program\Consolidator',
-    '\Microsoft\Windows\Customer Experience Improvement Program\UsbCeip'
+$ErrorActionPreference = 'SilentlyContinue'
+$names = @(
+    'Microsoft Compatibility Appraiser',
+    'ProgramDataUpdater',
+    'Proxy',
+    'Consolidator',
+    'UsbCeip',
+    'DmClient',
+    'DmClientOnScenarioDownload',
+    'QueueReporting'
 )
-foreach ($task in $tasks) { schtasks /Change /TN $task /Disable | Out-Null }
+foreach ($task in Get-ScheduledTask) {
+    if ($names -contains $task.TaskName) {
+        try { Disable-ScheduledTask -TaskName $task.TaskName -TaskPath $task.TaskPath -ErrorAction Stop | Out-Null } catch { }
+    }
+}
 )";
         const ProcessResult result = run_powershell(script);
-        return result.ok() ? Outcome::success(L"applied") : Outcome::failure(L"not applied");
+        return result.started && result.exit_code == 0 ? Outcome::success(L"applied")
+                                                       : Outcome::failure(L"not applied");
     });
 
     step(console, L"Disabling Recall, background apps and ads", [] {
